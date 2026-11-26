@@ -32,7 +32,7 @@ Kentro Canumã (navegador)                          Doca: canuma-servico (NestJS
 | Porta / verificação | 3000 / `GET /saude` |
 | Memória / CPU | 512 MB / 0,5 |
 | Banco | Postgres do painel "Bancos de dados", em **UTF8**, ligado ao projeto |
-| Subdomínio | `https://canuma-servico.kentro.com.br` (é o `URL_PUBLICA`) |
+| Subdomínio | `https://canuma.kentro.com.br` (é o `URL_PUBLICA`) |
 
 Variáveis: veja [.env.example](../.env.example). Para a **primeira subida** bastam `DATABASE_URL`, `URL_PUBLICA` e `JWT_SEGREDO` (32+ caracteres aleatórios). Na subida o serviço aplica as migrações e carrega os 14 modelos.
 
