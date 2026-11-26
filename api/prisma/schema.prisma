@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Modelo de orçamento (Conta Alta, Infiltração…). O texto fica em ModeloVersao; aqui só a versão em uso.
+model Modelo {
+  id           String   @id
+  sigla        String
+  nome         String
+  /// orcamento | contrato
+  tipo         String   @default("orcamento")
+  ordem        Int      @default(0)
+  ativo        Boolean  @default(true)
+  versaoAtual  Int      @map("versao_atual")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  versoes ModeloVersao[]
+
+  @@map("modelos")
+}
+
+/// Cada gravação do modelo é uma versão nova e imutável: o orçamento gerado guarda a versão usada.
+model ModeloVersao {
+  modeloId  String   @map("modelo_id")
+  versao    Int
+  /// ConteudoModelo (api/src/modelos/tipos.ts).
+  conteudo  Json
+  criadoEm  DateTime @default(now()) @map("criado_em")
+  /// Id do usuário da Kentro que gravou (null = carga inicial).
+  criadoPor String?  @map("criado_por")
+
+  modelo Modelo @relation(fields: [modeloId], references: [id])
+
+  @@id([modeloId, versao])
+  @@map("modelo_versoes")
+}
+
+/// Último número usado em cada mês (AA-MM). O incremento é atômico (INSERT … ON CONFLICT … RETURNING).
+model Sequencia {
+  anoMes       String @id @map("ano_mes")
+  ultimoNumero Int    @map("ultimo_numero")
+
+  @@map("sequencias")
+}
+
+model Orcamento {
+  /// AA-MM-NNN, ex.: 26-11-001.
+  numero          String    @id
+  modeloId        String    @map("modelo_id")
+  modeloVersao    Int       @map("modelo_versao")
+  oportunidadeId  Int?      @map("oportunidade_id")
+  chatId          Int?      @map("chat_id")
+  contatoTelefone String?   @map("contato_telefone")
+  /// Nome do cliente, para a busca no painel.
+  cliente         String
+  /// Tudo o que o atendente preencheu (cabeçalho, campos do modelo e caixa de preço).
+  campos          Json
+  valorCentavos   Int       @map("valor_centavos")
+  atendenteId     String    @map("atendente_id")
+  atendenteNome   String?   @map("atendente_nome")
+  pdf             Bytes
+  /// Segredo do link público do PDF (o link vai para o cliente pelo WhatsApp).
+  tokenPdf        String    @unique @map("token_pdf")
+  criadoEm        DateTime  @default(now()) @map("criado_em")
+  gravadoNoCrm    Boolean   @default(false) @map("gravado_no_crm")
+  gravadoNoCrmEm  DateTime? @map("gravado_no_crm_em")
+  enviadoEm       DateTime? @map("enviado_em")
+
+  @@index([criadoEm])
+  @@index([oportunidadeId])
+  @@map("orcamentos")
+}
+
+/// Métricas do painel já calculadas, por filtro. Valem 15 minutos.
+model MetricasCache {
+  chave       String   @id
+  resultado   Json
+  calculadoEm DateTime @map("calculado_em")
+
+  @@map("metricas_cache")
+}
+
+/// Fotografia das métricas no início do projeto, para comparar o antes e o depois.
+model LinhaBase {
+  id        Int      @id @default(autoincrement())
+  criadaEm  DateTime @default(now()) @map("criada_em")
+  criadaPor String?  @map("criada_por")
+  /// Período usado na fotografia.
+  inicio    String
+  fim       String
+  metricas  Json
+
+  @@map("linha_base")
+}

@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { iniciarBanco } from '../test/banco.mjs';
 
 const banco = await iniciarBanco({
-  porta: 54349, // 54329 kentro-shop, 54339 kentro-track
+  porta: 54359, // 54329 kentro-shop, 54339 kentro-track, 54349 alquimia
   pasta: join(import.meta.dirname, '..', '.db-local'),
   persistente: true,
+  banco: 'canuma',
 });
 console.log(`Postgres local rodando. DATABASE_URL=${banco.url}`);
 

@@ -24,9 +24,9 @@ function portaLivre() {
 }
 
 export default async function () {
-  const pasta = join(mkdtempSync(join(tmpdir(), 'alquimia-concentra-teste-')), 'pg');
+  const pasta = join(mkdtempSync(join(tmpdir(), 'canuma-teste-')), 'pg');
   // persistente: no Windows o próprio pacote falha ao apagar a pasta (EBUSY); o teardown apaga com novas tentativas.
-  const banco = await iniciarBanco({ porta: await portaLivre(), pasta, persistente: true, banco: 'alquimia_concentra_teste' });
+  const banco = await iniciarBanco({ porta: await portaLivre(), pasta, persistente: true, banco: 'canuma_teste' });
   globalThis.__BANCO_DE_TESTE__ = { ...banco, pasta };
   process.env.DATABASE_URL = banco.url;
 

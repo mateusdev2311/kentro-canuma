@@ -1,0 +1,12 @@
+[
+  {
+    "pasta": "orcamentos",
+    "html": "orcamento.html",
+    "arquivos": ["icone.svg"]
+  },
+  {
+    "pasta": "gestao",
+    "html": "gestao.html",
+    "arquivos": ["icone.svg"]
+  }
+]

@@ -8,5 +8,7 @@ const dist = join(raiz, 'dist');
 
 rmSync(join(dist, 'prisma'), { recursive: true, force: true });
 cpSync(join(raiz, 'api', 'prisma'), join(dist, 'prisma'), { recursive: true });
+rmSync(join(dist, 'assets'), { recursive: true, force: true });
+cpSync(join(raiz, 'api', 'assets'), join(dist, 'assets'), { recursive: true });
 
-console.log('dist/ pronto: main.js, extensao/, prisma/');
+console.log('dist/ pronto: main.js, extensao/, prisma/, assets/');

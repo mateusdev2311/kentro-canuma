@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+api/.db-local/
+exemplos/
+# Os modelos originais em Word têm dados reais de clientes (LGPD): ficam fora do repositório.
+modelos-orcamento/*.docx

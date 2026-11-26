@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "id": "canuma.orcamentos",
+  "version": "0.1.0",
+  "name": "Canumã — Orçamentos",
+  "description": "Gera o orçamento da Canumã em PDF sem sair do atendimento: escolhe o modelo, os dados da oportunidade já vêm preenchidos, o número sai na sequência e o valor vai para o CRM.",
+  "author": {
+    "name": "Kentro"
+  },
+  "icon": "icone.svg",
+  "requires": ["crm"],
+  "config": [
+    {
+      "key": "api_url",
+      "type": "url",
+      "label": "Endereço do serviço",
+      "help": "Já vem preenchido. Só altere se o suporte da Kentro pedir.",
+      "required": true,
+      "default": "__URL_PUBLICA__"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "orcamento",
+      "type": "chatMenu",
+      "title": "Gerar orçamento",
+      "icon": "icone.svg",
+      "url": "orcamento.html",
+      "presentation": {
+        "mode": "dialog",
+        "size": "xl"
+      },
+      "visibility": {
+        "userTypes": [0, 1, 2]
+      }
+    }
+  ]
+}

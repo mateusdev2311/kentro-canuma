@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 
-export async function iniciarBanco({ porta, pasta, persistente = false, banco = 'alquimia_concentra' }) {
+export async function iniciarBanco({ porta, pasta, persistente = false, banco = 'canuma' }) {
   const pg = new EmbeddedPostgres({
     databaseDir: pasta,
     port: porta,

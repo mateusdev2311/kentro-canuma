@@ -15,7 +15,7 @@ const protegerScript = (js) => js.replace(/<\/script/gi, '<\\/script');
 
 for (const { pasta, html, arquivos = [] } of extensoes) {
   const origem = join(raiz, 'extension', pasta);
-  const temporaria = mkdtempSync(join(tmpdir(), `alquimia-concentra-${pasta}-`));
+  const temporaria = mkdtempSync(join(tmpdir(), `canuma-${pasta}-`));
   try {
     await build({
       configFile: false,
@@ -28,7 +28,7 @@ for (const { pasta, html, arquivos = [] } of extensoes) {
         emptyOutDir: true,
         cssCodeSplit: false,
         target: 'es2019',
-        lib: { entry: join(origem, 'src', 'main.tsx'), formats: ['iife'], name: 'AlquimiaConcentra', fileName: () => 'app.js' },
+        lib: { entry: join(origem, 'src', 'main.tsx'), formats: ['iife'], name: 'CanumaExtensao', fileName: () => 'app.js' },
       },
     });
     const gerados = readdirSync(temporaria);

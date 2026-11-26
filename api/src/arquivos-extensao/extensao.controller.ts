@@ -5,7 +5,7 @@ import { Response } from 'express';
 import { ConfigApp, CONFIG_APP } from '../comum/config';
 import { ErroApi } from '../comum/erros';
 
-const EXTENSOES = new Set(['atendimento', 'admin']);
+const EXTENSOES = new Set(['orcamentos', 'gestao']);
 // Sem barra nem "..": o nome não consegue sair da pasta da extensão.
 const ARQUIVO = /^[a-z0-9-]+\.(html|json|js|css|svg|png)$/;
 const TIPOS: Record<string, string> = {

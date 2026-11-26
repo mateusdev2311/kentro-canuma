@@ -1,0 +1,80 @@
+/* Assistente de orçamento (diálogo xl). Cores e fonte vêm dos tokens --ext-* da Kentro (estilo.css). */
+:root {
+  --co-azul: #4f81bd;
+  --co-verde: #76923c;
+}
+
+.co { padding: 18px 22px 12px; max-width: 980px; margin: 0 auto; }
+.co-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.co-topo h1 { font-size: 1.25em; margin: 0 0 2px; }
+.co-topo p { margin: 0; }
+
+.co-passos { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: .85em; }
+.co-passos li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; color: var(--ext-color-text-muted); background: var(--kt-superficie); }
+.co-passos li span { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--kt-superficie-2); font-weight: 700; font-size: .85em; }
+.co-passos li.co-atual { color: var(--ext-color-primary); background: var(--kt-suave); font-weight: 600; }
+.co-passos li.co-atual span { background: var(--ext-color-primary); color: var(--ext-color-on-primary); }
+.co-passos li.co-feito span { background: var(--kt-ok-suave); color: var(--ext-color-success); }
+
+/* 1. Modelos */
+.co-modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.co-modelo {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;
+  font: inherit; color: inherit; padding: 14px; border-radius: var(--kt-r); cursor: pointer;
+  border: 1px solid var(--kt-linha); background: var(--ext-color-bg); box-shadow: var(--kt-sombra);
+  transition: border-color .12s, box-shadow .12s, transform .12s;
+}
+.co-modelo:hover { border-color: var(--ext-color-primary); box-shadow: var(--kt-sombra-alta); transform: translateY(-1px); }
+.co-modelo:focus-visible { outline: none; box-shadow: var(--kt-foco); }
+.co-sigla { font-size: .72em; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--co-verde) 16%, var(--ext-color-bg)); color: var(--co-verde); }
+.co-modelo-titulo { font-size: .82em; line-height: 1.35; }
+
+/* 2. Formulário */
+.co-secao { font-size: .78em; text-transform: uppercase; letter-spacing: .06em; color: var(--ext-color-text-muted); margin: 18px 0 10px; }
+.co-form .co-secao:first-child { margin-top: 4px; }
+.co-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.co-campo input, .co-campo select, .co-campo textarea { max-width: none; }
+.co-campo textarea { font-family: inherit; font-size: inherit; }
+.co-campo-largo { grid-column: 1 / -1; }
+.co-obrigatorio { color: var(--ext-color-error); font-style: normal; }
+@media (max-width: 640px) { .co-grade { grid-template-columns: 1fr; } }
+
+.co-rodape { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 10px; padding: 12px 0 6px; margin-top: 8px; background: var(--ext-color-bg); border-top: 1px solid var(--kt-linha); }
+.co-erros { margin: 6px 0 0; padding-left: 18px; }
+
+/* 3. Prévia: a folha */
+.co-folha { background: #fff; color: #1f1f1f; border: 1px solid var(--kt-linha); border-radius: 6px; box-shadow: var(--kt-sombra-alta); padding: 28px 36px; font-size: .9em; line-height: 1.5; }
+.co-folha p { margin: 0 0 6px; text-align: justify; }
+.co-folha-local { margin-bottom: 12px !important; }
+.co-folha-cabecalho { margin: 0 0 14px; }
+.co-folha-cabecalho div { display: flex; gap: 4px; }
+.co-folha-cabecalho dt { font-weight: 700; }
+.co-folha-cabecalho dd { margin: 0; }
+.co-folha-titulo, .co-folha h4 { color: var(--co-azul); }
+.co-folha-titulo { font-size: 1em; margin: 16px 0 8px; }
+.co-folha h4 { font-size: .95em; margin: 10px 0 4px; }
+.co-item { position: relative; padding-left: 16px; }
+.co-item::before { content: '•'; position: absolute; left: 2px; color: var(--co-azul); }
+.co-subitem { position: relative; padding-left: 32px; }
+.co-subitem::before { content: '–'; position: absolute; left: 18px; color: var(--co-azul); }
+.co-folha-caixa { display: flex; flex-direction: column; gap: 2px; margin: 14px 0; padding: 12px 14px; border: 1px solid var(--co-azul); border-radius: 6px; background: #f3f7fc; color: var(--co-azul); }
+.co-folha-caixa strong { font-size: 1.08em; }
+.co-folha details { margin: 10px 0; }
+.co-folha summary { cursor: pointer; font-weight: 700; color: var(--co-verde); font-size: .9em; }
+.co-folha-termos summary { color: var(--co-azul); }
+.co-folha-termos p { font-size: .9em; }
+.co-folha-assinatura { margin-top: 14px !important; text-align: left !important; }
+.co-folha-assinatura strong { color: #336eb4; }
+
+/* 4. Resultado */
+.co-resultado { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.co-numero { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--kt-r); background: var(--kt-ok-suave); color: var(--ext-color-success); width: 100%; box-sizing: border-box; }
+.co-numero div { display: flex; flex-direction: column; color: var(--ext-color-text); }
+.co-numero strong { font-size: 1.6em; letter-spacing: .02em; }
+.co-bloco { width: 100%; }
+.co-mensagem { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px 10px 10px 2px; background: color-mix(in srgb, #25d366 14%, var(--ext-color-bg)); border: 1px solid color-mix(in srgb, #25d366 30%, var(--ext-color-bg)); max-width: 520px; }
+.co-ok { display: flex; align-items: center; gap: 6px; color: var(--ext-color-success); margin: 0; }
+.co-erro { color: var(--ext-color-error); margin: 0; }
+.co-resultado > .kt-botao { margin-top: 18px; }
+
+.co-marca { text-align: center; font-size: .75em; color: var(--ext-color-text-muted); margin: 16px 0 0; }

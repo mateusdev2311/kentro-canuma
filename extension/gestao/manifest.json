@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "id": "canuma.gestao",
+  "version": "0.1.0",
+  "name": "Canumã — Gestão",
+  "description": "Painel da diretoria: funil comercial, origens, motivos de perda, oportunidades paradas, orçamentos gerados e modelos de orçamento, com a comparação contra a linha de base.",
+  "author": {
+    "name": "Kentro"
+  },
+  "icon": "icone.svg",
+  "requires": ["crm"],
+  "config": [
+    {
+      "key": "api_url",
+      "type": "url",
+      "label": "Endereço do serviço",
+      "help": "Já vem preenchido. Só altere se o suporte da Kentro pedir.",
+      "required": true,
+      "default": "__URL_PUBLICA__"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "gestao",
+      "type": "topMenu",
+      "parentMenu": "dashboards",
+      "title": "Canumã — Gestão",
+      "icon": "icone.svg",
+      "url": "gestao.html",
+      "presentation": {
+        "mode": "fullscreen"
+      },
+      "visibility": {
+        "userTypes": [0]
+      }
+    }
+  ]
+}

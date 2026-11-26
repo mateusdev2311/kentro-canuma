@@ -1,0 +1,49 @@
+/* Complementos do painel da Canumã sobre o admin.css (vindo do Kentro Track). */
+.cg-base { margin-top: 18px; }
+.cg-rodape { font-size: .8em; margin: 10px 0 0; }
+.cg-busca input { font: inherit; border: 0; background: transparent; color: inherit; outline: none; min-width: 260px; padding: 8px 0; }
+.cg-numeracao { display: flex; gap: 8px; align-items: center; }
+.cg-numeracao input { width: 110px; min-width: 0; }
+
+/* Modelos: lista à esquerda, editor à direita */
+.cg-modelos { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .cg-modelos { grid-template-columns: 1fr; } }
+.cg-lista-modelos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: sticky; top: 8px; }
+.cg-item-modelo {
+  display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  padding: 10px 12px; border-radius: var(--kt-r-p); border: 1px solid var(--kt-linha); background: var(--ext-color-bg);
+}
+.cg-item-modelo > span:last-child { display: flex; flex-direction: column; }
+.cg-item-modelo:hover { background: var(--kt-superficie); }
+.cg-item-modelo.cg-ativo { border-color: var(--ext-color-primary); background: var(--kt-suave); }
+.cg-editor { background: var(--ext-color-bg); border: 1px solid var(--kt-linha); border-radius: var(--kt-r); padding: 18px 20px; box-shadow: var(--kt-sombra); }
+.cg-editor .kt-campo input, .cg-editor .kt-campo select, .cg-editor .kt-campo textarea { max-width: none; }
+.cg-editor .kt-campo textarea { font-family: inherit; font-size: .9em; }
+.cg-editor-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.cg-sub { font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: var(--ext-color-text-muted); margin: 18px 0 8px; }
+.cg-campos td { vertical-align: middle; }
+.cg-erros { margin: 0; padding-left: 18px; }
+.cg-editor > .kt-interruptor { margin-bottom: 14px; }
+
+/* Barras horizontais (do Kentro Track). */
+.kt-barras-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.kt-barras-lista li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  outline: none;
+  transition: background .1s;
+}
+.kt-barras-lista li:hover, .kt-barras-lista li:focus-visible, .kt-barra-ativa { background: var(--kt-superficie); }
+.kt-barras-lista li:focus-visible { box-shadow: var(--kt-foco); }
+.kt-barra-rotulo { font-size: .88em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-barra-trilho { height: 14px; border-radius: 0 4px 4px 0; overflow: hidden; }
+.kt-barra-preenchida { display: block; height: 100%; background: var(--ext-color-primary); border-radius: 0 4px 4px 0; }
+.kt-barra-ativa .kt-barra-preenchida { background: color-mix(in srgb, var(--ext-color-primary) 70%, var(--ext-color-bg)); }
+.kt-barra-valor { font-size: .86em; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 48px; }
+.kt-barra-dica { top: auto; bottom: calc(100% + 4px); left: 30%; z-index: 2; }
+.kt-barras-vazio { padding: 18px 0; text-align: center; }
