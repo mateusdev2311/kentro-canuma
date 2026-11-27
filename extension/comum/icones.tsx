@@ -21,6 +21,7 @@ const TRACOS = {
   atualizar: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
   direita: 'M9 18l6-6-6-6',
   baixo: 'M6 9l6 6 6-6',
+  baixar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
   cima: 'M18 15l-6-6-6 6',
   mais: 'M12 5v14M5 12h14',
   menos: 'M5 12h14',

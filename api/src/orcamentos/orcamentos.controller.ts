@@ -78,6 +78,19 @@ export class OrcamentosController {
     await this.orcamentos.excluir(numero, req.usuario.id);
   }
 
+  /** Orçamentos deste atendimento (painel do atendente): ?chat=123&oportunidades=10,11 */
+  @Get('do-atendimento')
+  doAtendimento(@Query('chat') chat?: string, @Query('oportunidades') oportunidades?: string) {
+    const inteiro = (v: string) => (/^\d{1,12}$/.test(v.trim()) ? Number(v.trim()) : null);
+    const chatId = chat ? inteiro(chat) : null;
+    const ids = (oportunidades ?? '')
+      .split(',')
+      .map(inteiro)
+      .filter((n): n is number => n != null)
+      .slice(0, 20);
+    return this.orcamentos.doAtendimento(chatId, ids);
+  }
+
   @Get()
   @SoAdmin()
   listar(@Query('busca') busca?: string, @Query('modelo') modeloId?: string, @Query('pagina') pagina?: string) {
@@ -103,11 +116,12 @@ export class PdfPublicoController {
   constructor(private readonly orcamentos: OrcamentosService) {}
 
   @Get(':token/:arquivo')
-  async baixar(@Param('token') token: string, @Param('arquivo') arquivo: string, @Res() res: Response) {
+  async baixar(@Param('token') token: string, @Param('arquivo') arquivo: string, @Query('baixar') baixar: string | undefined, @Res() res: Response) {
     const achado = await this.orcamentos.pdfPublico(token, arquivo);
     if (!achado) throw new ErroApi(404, 'NAO_ENCONTRADO', 'Orçamento não encontrado.');
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${achado.arquivo}"`);
+    // ?baixar=1 salva o arquivo (botão Baixar do painel); sem ele, o PDF abre no navegador (link do cliente).
+    res.setHeader('Content-Disposition', `${baixar ? 'attachment' : 'inline'}; filename="${achado.arquivo}"`);
     res.setHeader('Cache-Control', 'private, max-age=3600');
     res.setHeader('X-Robots-Tag', 'noindex');
     res.send(achado.pdf);

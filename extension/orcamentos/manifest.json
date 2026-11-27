@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "canuma.orcamentos",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "name": "Canumã — Orçamentos",
   "description": "Gera o orçamento da Canumã em PDF sem sair do atendimento: escolhe o modelo, os dados da oportunidade já vêm preenchidos, o número sai na sequência e o valor vai para o CRM.",
   "author": {
@@ -24,14 +24,10 @@
   "contributions": [
     {
       "id": "orcamento",
-      "type": "chatMenu",
-      "title": "Gerar orçamento",
+      "type": "chatPanel",
+      "title": "Orçamentos",
       "icon": "icone.svg",
-      "url": "orcamento.html",
-      "presentation": {
-        "mode": "dialog",
-        "size": "xl"
-      }
+      "url": "orcamento.html"
     }
   ]
 }

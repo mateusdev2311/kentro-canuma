@@ -3,20 +3,30 @@ import { BotaoCopiar } from '../../comum/componentes';
 import { dinheiro } from '../../comum/formato';
 import { Icone } from '../../comum/icones';
 import { centavosDe } from './contexto';
-import type { Bloco, Cabecalho, CampoModelo, Contexto, Documento, Formulario, Gerado, Modelo } from './tipos';
+import type { Bloco, Cabecalho, CampoModelo, Contexto, Documento, Formulario, ItemAtendimento, Modelo } from './tipos';
 
-// ── 1. Escolher o modelo ───────────────────────────────────────────────────────
-export function EscolherModelo({ modelos, escolher }: { modelos: Modelo[]; escolher: (m: Modelo) => void }) {
+// ── 1. Escolher o modelo (seletor) ─────────────────────────────────────────────
+export function SeletorModelo({ modelos, atual, escolher }: { modelos: Modelo[]; atual: string | null; escolher: (m: Modelo) => void }) {
   return (
-    <div class="co-modelos">
-      {modelos.map((m) => (
-        <button key={m.id} type="button" class="co-modelo" onClick={() => escolher(m)}>
-          <span class="co-sigla">{m.sigla}</span>
-          <strong>{m.nome}</strong>
-          <span class="kt-muted co-modelo-titulo">{m.conteudo.titulo.replace(/^PROPOSTA DE TESTES\s*[:–-]\s*/i, '')}</span>
-        </button>
-      ))}
-    </div>
+    <label class="kt-campo co-campo co-seletor">
+      <span>Modelo de orçamento</span>
+      <select
+        value={atual ?? ''}
+        onChange={(e) => {
+          const m = modelos.find((x) => x.id === (e.target as HTMLSelectElement).value);
+          if (m) escolher(m);
+        }}
+      >
+        <option value="" disabled>
+          Escolha o modelo…
+        </option>
+        {modelos.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.sigla} — {m.nome}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -261,85 +271,88 @@ export function Previa({ doc }: { doc: Documento }) {
   );
 }
 
-// ── 4. Resultado ───────────────────────────────────────────────────────────────
+
+// ── 4. Orçamentos deste atendimento (ficam salvos) ─────────────────────────────
 export type EstadoCrm = 'gravando' | 'ok' | 'falhou' | 'sem-oportunidade';
 
-export function Resultado({
-  gerado,
-  crm,
+const quando = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+/** Link que baixa o PDF (o mesmo link do cliente, com ?baixar=1). */
+const linkBaixar = (url: string) => `${url}${url.includes('?') ? '&' : '?'}baixar=1`;
+
+export function OrcamentosDoAtendimento({
+  itens,
   enviando,
-  enviado,
   enviar,
+  crm,
   tentarCrm,
-  novo,
 }: {
-  gerado: Gerado;
-  crm: EstadoCrm;
-  enviando: boolean;
-  enviado: boolean;
-  enviar: () => void;
-  tentarCrm: () => void;
-  novo: () => void;
+  itens: ItemAtendimento[];
+  enviando: string | null;
+  enviar: (item: ItemAtendimento) => void;
+  /** Situação do CRM do orçamento que acabou de ser gerado. */
+  crm: { numero: string; estado: EstadoCrm } | null;
+  tentarCrm: (item: ItemAtendimento) => void;
 }) {
   return (
-    <div class="co-resultado">
-      <div class="co-numero">
-        <Icone nome="check" tamanho={22} />
-        <div>
-          <span class="kt-muted">Orçamento gerado</span>
-          <strong>{gerado.numero}</strong>
-          <span>
-            {gerado.cliente} · {dinheiro(gerado.valorCentavos / 100)}
-          </span>
-        </div>
-      </div>
-
-      <section class="co-bloco">
-        <h3 class="co-secao">PDF</h3>
-        <div class="kt-linha-acoes">
-          <a class="kt-botao kt-botao-secundario" href={gerado.pdfUrl} target="_blank" rel="noopener noreferrer">
-            <Icone nome="externo" tamanho={15} />
-            Abrir o PDF
-          </a>
-          <BotaoCopiar texto={gerado.pdfUrl} rotulo="Copiar link" aoCopiar="Link do PDF copiado." />
-        </div>
-      </section>
-
-      <section class="co-bloco">
-        <h3 class="co-secao">Mensagem para o cliente</h3>
-        <p class="co-mensagem">{gerado.mensagem}</p>
-        <div class="kt-linha-acoes">
-          <BotaoCopiar texto={gerado.mensagem} rotulo="Copiar mensagem" aoCopiar="Mensagem copiada." />
-          <button type="button" class="kt-botao" disabled={enviando || enviado} onClick={enviar}>
-            <Icone nome={enviado ? 'check' : 'enviar'} tamanho={15} />
-            {enviado ? 'Enviado no chat' : enviando ? 'Enviando…' : 'Enviar PDF e mensagem no chat'}
-          </button>
-        </div>
-      </section>
-
-      <section class="co-bloco">
-        <h3 class="co-secao">CRM</h3>
-        {crm === 'gravando' && <p class="kt-muted">Gravando o valor na oportunidade…</p>}
-        {crm === 'ok' && (
-          <p class="co-ok">
-            <Icone nome="check" tamanho={15} /> Valor gravado na oportunidade e "Foi colocado o valor do trabalho no CRM?" marcado como Sim.
-          </p>
-        )}
-        {crm === 'sem-oportunidade' && <p class="kt-muted">Este atendimento não tem oportunidade: o valor não foi gravado no CRM.</p>}
-        {crm === 'falhou' && (
-          <p class="co-erro">
-            Não foi possível gravar o valor na oportunidade.{' '}
-            <button type="button" class="kt-link" onClick={tentarCrm}>
-              Tentar de novo
-            </button>
-          </p>
-        )}
-      </section>
-
-      <button type="button" class="kt-botao kt-botao-fantasma" onClick={novo}>
-        <Icone nome="mais" tamanho={15} />
-        Novo orçamento
-      </button>
-    </div>
+    <section class="co-salvos" aria-label="Orçamentos deste atendimento">
+      <h3 class="co-secao">Orçamentos deste atendimento</h3>
+      {itens.length === 0 ? (
+        <p class="kt-muted co-vazio">Nenhum orçamento gerado ainda. Escolha o modelo abaixo.</p>
+      ) : (
+        <ul class="co-lista">
+          {itens.map((o) => {
+            const estadoCrm = crm?.numero === o.numero ? crm.estado : null;
+            return (
+              <li key={o.numero} class={`co-item-salvo${estadoCrm ? ' co-novo' : ''}`}>
+                <div class="co-item-topo">
+                  <strong>{o.numero}</strong>
+                  <span class="co-sigla">{o.sigla}</span>
+                  <span class="co-valor">{dinheiro(o.valorCentavos / 100)}</span>
+                </div>
+                <p class="kt-muted co-item-info">
+                  {o.modelo} · {quando.format(new Date(o.criadoEm))} · {o.atendente}
+                </p>
+                {o.enviadoEm && (
+                  <p class="co-ok co-item-info">
+                    <Icone nome="check" tamanho={13} /> Enviado no chat em {quando.format(new Date(o.enviadoEm))}
+                  </p>
+                )}
+                {estadoCrm === 'gravando' && <p class="kt-muted co-item-info">Gravando o valor na oportunidade…</p>}
+                {estadoCrm === 'ok' && (
+                  <p class="co-ok co-item-info">
+                    <Icone nome="check" tamanho={13} /> Valor gravado na oportunidade.
+                  </p>
+                )}
+                {estadoCrm === 'sem-oportunidade' && <p class="kt-muted co-item-info">Sem oportunidade neste atendimento: o valor não foi para o CRM.</p>}
+                {estadoCrm === 'falhou' && (
+                  <p class="co-erro co-item-info">
+                    O valor não foi gravado na oportunidade.{' '}
+                    <button type="button" class="kt-link" onClick={() => tentarCrm(o)}>
+                      Tentar de novo
+                    </button>
+                  </p>
+                )}
+                <div class="co-item-acoes">
+                  <a class="kt-botao kt-botao-secundario kt-botao-pequeno" href={linkBaixar(o.pdfUrl)} target="_blank" rel="noopener noreferrer" download={o.nomeArquivo}>
+                    <Icone nome="baixar" tamanho={14} />
+                    Baixar
+                  </a>
+                  <a class="kt-botao kt-botao-fantasma kt-botao-pequeno" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
+                    <Icone nome="externo" tamanho={14} />
+                    Abrir
+                  </a>
+                  <button type="button" class="kt-botao kt-botao-pequeno" disabled={enviando === o.numero} onClick={() => enviar(o)}>
+                    <Icone nome="enviar" tamanho={14} />
+                    {enviando === o.numero ? 'Enviando…' : o.enviadoEm ? 'Enviar de novo' : 'Enviar no chat'}
+                  </button>
+                  <BotaoCopiar texto={o.pdfUrl} rotulo="Copiar link" aoCopiar="Link do PDF copiado." />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

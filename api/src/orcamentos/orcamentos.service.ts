@@ -159,6 +159,53 @@ export class OrcamentosService {
     return { pdf: Buffer.from(o.pdf), arquivo };
   }
 
+  /**
+   * Orçamentos já gerados neste atendimento (pela conversa ou pelas oportunidades dela), para o painel do
+   * atendente: ficam salvos e dá para baixar e reenviar a qualquer momento.
+   */
+  async doAtendimento(chatId: number | null, oportunidadeIds: number[]) {
+    if (chatId == null && !oportunidadeIds.length) return { itens: [] };
+    const [itens, modelos] = await Promise.all([
+      this.prisma.orcamento.findMany({
+        where: { OR: [...(chatId != null ? [{ chatId }] : []), ...(oportunidadeIds.length ? [{ oportunidadeId: { in: oportunidadeIds } }] : [])] },
+        orderBy: { criadoEm: 'desc' },
+        take: 30,
+        select: {
+          numero: true,
+          cliente: true,
+          modeloId: true,
+          valorCentavos: true,
+          atendenteId: true,
+          atendenteNome: true,
+          criadoEm: true,
+          tokenPdf: true,
+          gravadoNoCrm: true,
+          enviadoEm: true,
+          oportunidadeId: true,
+        },
+      }),
+      this.prisma.modelo.findMany({ select: { id: true, nome: true, sigla: true } }),
+    ]);
+    const nomes = new Map(modelos.map((m) => [m.id, m]));
+    return {
+      itens: itens.map((o) => ({
+        numero: o.numero,
+        cliente: o.cliente,
+        modelo: nomes.get(o.modeloId)?.nome ?? o.modeloId,
+        sigla: nomes.get(o.modeloId)?.sigla ?? '',
+        valorCentavos: o.valorCentavos,
+        atendente: o.atendenteNome ?? `Usuário ${o.atendenteId}`,
+        criadoEm: o.criadoEm.toISOString(),
+        pdfUrl: this.pdfUrl(o.numero, o.tokenPdf),
+        nomeArquivo: nomeArquivo(o.numero),
+        mensagem: MENSAGEM_PADRAO,
+        gravadoNoCrm: o.gravadoNoCrm,
+        enviadoEm: o.enviadoEm?.toISOString() ?? null,
+        oportunidadeId: o.oportunidadeId,
+      })),
+    };
+  }
+
   async listar(filtro: { busca?: string; modeloId?: string; pagina?: number; porPagina?: number }) {
     const porPagina = Math.min(Math.max(filtro.porPagina ?? 25, 1), 100);
     const pagina = Math.max(filtro.pagina ?? 1, 1);

@@ -84,6 +84,23 @@ export interface Gerado {
   oportunidadeId: number | null;
 }
 
+/** Orçamento já gerado neste atendimento (fica salvo: dá para baixar e reenviar). */
+export interface ItemAtendimento {
+  numero: string;
+  cliente: string;
+  modelo: string;
+  sigla: string;
+  valorCentavos: number;
+  atendente: string;
+  criadoEm: string;
+  pdfUrl: string;
+  nomeArquivo: string;
+  mensagem: string;
+  gravadoNoCrm: boolean;
+  enviadoEm: string | null;
+  oportunidadeId: number | null;
+}
+
 export interface OportunidadeResumo {
   id: number;
   titulo: string;

@@ -273,6 +273,21 @@ describe('serviço Canumã', () => {
       expect(lista.body.total).toBe(3);
       expect(lista.body.itens[0]).toMatchObject({ numero: `${MES}-050`, modelo: 'Infiltração', sigla: 'INF', atendente: 'Vanessa Carotti' });
     });
+    it('os orçamentos ficam salvos no atendimento: lista pela conversa ou pela oportunidade, e o PDF baixa', async () => {
+      const pelaConversa = await comSessao(http.get('/orcamentos/do-atendimento?chat=900')).expect(200);
+      expect(pelaConversa.body.itens.length).toBeGreaterThan(0);
+      const item = pelaConversa.body.itens[0];
+      expect(item).toMatchObject({ sigla: expect.any(String), nomeArquivo: `Orcamento-Canuma-${item.numero}.pdf`, mensagem: expect.any(String) });
+      const pelaOportunidade = await comSessao(http.get('/orcamentos/do-atendimento?oportunidades=6805,abc')).expect(200);
+      expect(pelaOportunidade.body.itens.map((o: { numero: string }) => o.numero)).toContain(item.numero);
+      expect((await comSessao(http.get('/orcamentos/do-atendimento?chat=1')).expect(200)).body.itens).toEqual([]);
+      expect((await comSessao(http.get('/orcamentos/do-atendimento')).expect(200)).body.itens).toEqual([]);
+      await http.get('/orcamentos/do-atendimento?chat=900').expect(401);
+
+      const caminho = new URL(item.pdfUrl).pathname;
+      expect((await http.get(caminho).expect(200)).headers['content-disposition']).toMatch(/^inline/);
+      expect((await http.get(`${caminho}?baixar=1`).expect(200)).headers['content-disposition']).toMatch(/^attachment/);
+    });
   });
 
   describe('gestão', () => {
