@@ -164,6 +164,35 @@ describe('serviço Canumã', () => {
       await prisma.modeloVersao.update({ where: { modeloId_versao: { modeloId: 'hidrante', versao: 2 } }, data: { criadoPor: null } });
       await servico.carregarIniciais();
     });
+
+    it('a Gestão exclui modelos (criados e originais): somem das listas e o original não volta na carga', async () => {
+      const atendente = await entrar(app, kentro, '512');
+      const admin = await entrar(app, kentro, '1', INSTALACAO_GES);
+      const ids = async (rota: string, token: string) =>
+        (await http.get(rota).set('Authorization', `Bearer ${token}`).expect(200)).body.modelos.map((m: { id: string }) => m.id) as string[];
+
+      await http.delete('/modelos/piscina-com-validade').set('Authorization', `Bearer ${atendente}`).expect(403);
+      await http.delete('/modelos/piscina-com-validade').set('Authorization', `Bearer ${admin}`).expect(204);
+      await http.delete('/modelos/piscina-com-validade').set('Authorization', `Bearer ${admin}`).expect(404);
+      await http.put('/modelos/piscina-com-validade').set('Authorization', `Bearer ${admin}`).send({ ativo: true }).expect(404);
+      expect(await ids('/modelos/todos', admin)).not.toContain('piscina-com-validade');
+
+      await http.delete('/modelos/gas').set('Authorization', `Bearer ${admin}`).expect(204);
+      expect(await app.get(ModelosService).carregarIniciais()).toBe(0);
+      expect(await ids('/modelos', atendente)).not.toContain('gas');
+      expect(await ids('/modelos/todos', admin)).not.toContain('gas');
+      await http.post('/orcamentos/previa').set('Authorization', `Bearer ${atendente}`).send({ ...PEDIDO, modeloId: 'gas' }).expect(404);
+
+      // O nome de um modelo excluído fica livre para um novo.
+      const novo = await http
+        .post('/modelos')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ baseId: 'piscina', nome: 'Piscina com validade', sigla: 'PISC' })
+        .expect(201);
+      expect(novo.body.id).toBe('piscina-com-validade-2');
+
+      await prisma.modelo.update({ where: { id: 'gas' }, data: { excluidoEm: null, excluidoPor: null, ativo: true } });
+    });
   });
 
   describe('orçamentos', () => {

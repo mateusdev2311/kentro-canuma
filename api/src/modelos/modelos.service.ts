@@ -65,6 +65,7 @@ export class ModelosService implements OnModuleInit {
     for (const [ordem, m] of MODELOS_INICIAIS.entries()) {
       const conteudo = m.conteudo as unknown as Prisma.InputJsonValue;
       const existente = await this.prisma.modelo.findUnique({ where: { id: m.id } });
+      if (existente?.excluidoEm) continue; // excluído na Gestão: não volta sozinho
       if (!existente) {
         await this.prisma.$transaction([
           this.prisma.modelo.create({ data: { id: m.id, sigla: m.sigla, nome: m.nome, tipo: m.tipo, ordem, versaoAtual: 1 } }),
@@ -94,7 +95,7 @@ export class ModelosService implements OnModuleInit {
 
   async listar(incluirInativos = false): Promise<ModeloAtual[]> {
     const modelos = await this.prisma.modelo.findMany({
-      where: incluirInativos ? {} : { ativo: true },
+      where: incluirInativos ? { excluidoEm: null } : { ativo: true, excluidoEm: null },
       orderBy: [{ ordem: 'asc' }, { nome: 'asc' }],
     });
     const versoes = await this.prisma.modeloVersao.findMany({
@@ -118,7 +119,7 @@ export class ModelosService implements OnModuleInit {
   /** Modelo na versão em uso (o orçamento sempre sai da versão atual). */
   async atual(id: string): Promise<ModeloAtual> {
     const m = await this.prisma.modelo.findUnique({ where: { id } });
-    if (!m || !m.ativo) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo de orçamento não encontrado. Atualize a tela.');
+    if (!m || !m.ativo || m.excluidoEm) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo de orçamento não encontrado. Atualize a tela.');
     const v = await this.prisma.modeloVersao.findUniqueOrThrow({ where: { modeloId_versao: { modeloId: id, versao: m.versaoAtual } } });
     return {
       id: m.id,
@@ -137,7 +138,7 @@ export class ModelosService implements OnModuleInit {
   /** Grava uma versão nova (a anterior continua guardada, e os orçamentos antigos apontam para ela). */
   async salvar(id: string, dados: { nome?: string; sigla?: string; ativo?: boolean; conteudo?: unknown }, usuarioId: string) {
     const m = await this.prisma.modelo.findUnique({ where: { id } });
-    if (!m) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo não encontrado.');
+    if (!m || m.excluidoEm) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo não encontrado.');
     // Os originais da Canumã ficam como estão: só dá para esconder ou mostrar aos atendentes.
     if (ORIGINAIS.has(id) && (dados.conteudo !== undefined || dados.nome !== undefined || dados.sigla !== undefined)) {
       throw new ErroApi(409, 'MODELO_ORIGINAL', 'Este é um modelo original da Canumã e não é alterado. Para mudar o texto, crie um novo modelo a partir dele.');
@@ -176,8 +177,8 @@ export class ModelosService implements OnModuleInit {
     if (!nome || nome.length > 80) throw new ErroApi(400, 'MODELO_INVALIDO', 'Nome do modelo: 1 a 80 caracteres.');
     if (!sigla || sigla.length > 12) throw new ErroApi(400, 'MODELO_INVALIDO', 'Sigla: 1 a 12 caracteres.');
     const base = await this.prisma.modelo.findUnique({ where: { id: dados.baseId } });
-    if (!base) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo de origem não encontrado.');
-    if (await this.prisma.modelo.findFirst({ where: { nome: { equals: nome, mode: 'insensitive' } }, select: { id: true } })) {
+    if (!base || base.excluidoEm) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo de origem não encontrado.');
+    if (await this.prisma.modelo.findFirst({ where: { nome: { equals: nome, mode: 'insensitive' }, excluidoEm: null }, select: { id: true } })) {
       throw new ErroApi(409, 'NOME_REPETIDO', 'Já existe um modelo com este nome.');
     }
     const versaoBase = await this.prisma.modeloVersao.findUniqueOrThrow({ where: { modeloId_versao: { modeloId: base.id, versao: base.versaoAtual } } });
@@ -191,6 +192,18 @@ export class ModelosService implements OnModuleInit {
     ]);
     this.logger.log(`Modelo ${id} criado a partir de ${base.id} pelo usuário ${usuarioId}.`);
     return this.atual(id);
+  }
+
+  /**
+   * Exclui o modelo (original ou criado na Gestão): some da Gestão e dos atendentes. O registro e as versões
+   * ficam guardados — os orçamentos já gerados continuam com o PDF e o nome do modelo, e um original excluído
+   * não é recriado pela carga.
+   */
+  async excluir(id: string, usuarioId: string): Promise<void> {
+    const m = await this.prisma.modelo.findUnique({ where: { id }, select: { excluidoEm: true } });
+    if (!m || m.excluidoEm) throw new ErroApi(404, 'MODELO_NAO_ENCONTRADO', 'Modelo não encontrado.');
+    await this.prisma.modelo.update({ where: { id }, data: { excluidoEm: new Date(), excluidoPor: usuarioId, ativo: false } });
+    this.logger.warn(`Modelo ${id}${ORIGINAIS.has(id) ? ' (original)' : ''} excluído pelo usuário ${usuarioId}.`);
   }
 
   async versoes(id: string) {

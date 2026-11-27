@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { IsBoolean, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import { RequisicaoAutenticada, SessaoGuard, SoAdmin } from '../acesso/sessao.guard';
 import { ModelosService } from './modelos.service';
@@ -73,5 +73,13 @@ export class ModelosController {
   @SoAdmin()
   salvar(@Param('id') id: string, @Body() corpo: SalvarModeloDto, @Req() req: RequisicaoAutenticada) {
     return this.modelos.salvar(id, corpo, req.usuario.id);
+  }
+
+  /** Exclui o modelo (some da Gestão e dos atendentes; os orçamentos já gerados não mudam). */
+  @Delete(':id')
+  @SoAdmin()
+  @HttpCode(204)
+  async excluir(@Param('id') id: string, @Req() req: RequisicaoAutenticada): Promise<void> {
+    await this.modelos.excluir(id, req.usuario.id);
   }
 }

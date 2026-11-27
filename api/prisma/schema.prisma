@@ -18,6 +18,10 @@ model Modelo {
   ativo        Boolean  @default(true)
   versaoAtual  Int      @map("versao_atual")
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
+  /// Excluído pela Gestão: some de todas as listas, mas fica guardado (os orçamentos antigos apontam para ele
+  /// e a carga dos originais não o recria).
+  excluidoEm   DateTime? @map("excluido_em")
+  excluidoPor  String?   @map("excluido_por")
 
   versoes ModeloVersao[]
 

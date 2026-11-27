@@ -97,7 +97,62 @@ function NovoModelo({ api, base, criado }: { api: Api; base: Modelo; criado: (m:
   );
 }
 
-function Editor({ api, omni, modelo, salvo, criado }: { api: Api; omni: Omni; modelo: Modelo; salvo: (m: Modelo) => void; criado: (m: Modelo) => void }) {
+/** Exclusão do modelo: some da Gestão e dos atendentes; os orçamentos já gerados não mudam. */
+function ExcluirModelo({ api, omni, modelo, excluido }: { api: Api; omni: Omni; modelo: Modelo; excluido: (id: string) => void }) {
+  const [erro, setErro] = useState<string | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
+  const excluir = async () => {
+    const r = await omni.ui
+      .confirm({
+        title: `Excluir o modelo ${modelo.sigla}`,
+        message:
+          `"${modelo.nome}" deixa de aparecer na Gestão e para os atendentes, e não volta sozinho. ` +
+          (modelo.original ? 'É um modelo original da Canumã (texto do Word). Se a ideia é só tirá-lo dos atendentes por um tempo, use "Aparece para os atendentes". ' : '') +
+          'Os orçamentos já gerados com ele continuam com o PDF.',
+        okLabel: 'Excluir',
+        cancelLabel: 'Cancelar',
+      })
+      .catch(() => ({ confirmed: false }));
+    if (!r.confirmed) return;
+    setExcluindo(true);
+    setErro(null);
+    try {
+      await api(`/modelos/${encodeURIComponent(modelo.id)}`, { method: 'DELETE' });
+      avisar(`Modelo "${modelo.nome}" excluído.`);
+      excluido(modelo.id);
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+      setExcluindo(false);
+    }
+  };
+  return (
+    <section class="cg-novo cg-excluir-modelo">
+      <h3 class="cg-sub">Excluir modelo</h3>
+      <p class="kt-muted">Tira o modelo da Gestão e da lista dos atendentes. Os orçamentos já gerados com ele não mudam.</p>
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      <button type="button" class="kt-botao kt-botao-perigo" disabled={excluindo} onClick={excluir}>
+        <Icone nome="lixeira" tamanho={14} />
+        {excluindo ? 'Excluindo…' : 'Excluir este modelo'}
+      </button>
+    </section>
+  );
+}
+
+function Editor({
+  api,
+  omni,
+  modelo,
+  salvo,
+  criado,
+  excluido,
+}: {
+  api: Api;
+  omni: Omni;
+  modelo: Modelo;
+  salvo: (m: Modelo) => void;
+  criado: (m: Modelo) => void;
+  excluido: (id: string) => void;
+}) {
   const [nome, setNome] = useState(modelo.nome);
   const [sigla, setSigla] = useState(modelo.sigla);
   const [ativo, setAtivo] = useState(modelo.ativo);
@@ -343,6 +398,7 @@ function Editor({ api, omni, modelo, salvo, criado }: { api: Api; omni: Omni; mo
         </div>
       )}
       <NovoModelo api={api} base={modelo} criado={criado} />
+      <ExcluirModelo api={api} omni={omni} modelo={modelo} excluido={excluido} />
       {versoes.length > 0 && (
         <p class="kt-muted cg-rodape">
           Versões: {versoes.map((v) => `v${v.versao} (${haQuanto(v.criadoEm)}${v.criadoPor ? `, usuário ${v.criadoPor}` : ', carga inicial'})`).join(' · ')}
@@ -400,11 +456,15 @@ export function AbaModelos({ api, omni }: { api: Api; omni: Omni }) {
               setModelos([...modelos, m]);
               setAberto(m.id);
             }}
+            excluido={(id) => {
+              setModelos(modelos.filter((x) => x.id !== id));
+              setAberto(null);
+            }}
           />
         ) : (
           <p class="kt-muted">
             Escolha um modelo. Os originais da Canumã são só leitura: para mudar um texto, abra o modelo e crie um novo a partir dele. Modelos novos têm versão a cada
-            gravação, e os orçamentos já gerados guardam a versão que usaram.
+            gravação, e os orçamentos já gerados guardam a versão que usaram. Para excluir um modelo, abra-o e use "Excluir este modelo", no fim da página.
           </p>
         )}
       </div>
