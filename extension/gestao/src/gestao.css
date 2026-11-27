@@ -1,6 +1,7 @@
 /* Complementos do painel da Canumã sobre o admin.css (vindo do Kentro Track). */
 .cg-base { margin-top: 18px; }
 .cg-rodape { font-size: .8em; margin: 10px 0 0; }
+.cg-busca::after { display: none; }
 .cg-busca input { font: inherit; border: 0; background: transparent; color: inherit; outline: none; min-width: 260px; padding: 8px 0; }
 .cg-numeracao { display: flex; gap: 8px; align-items: center; }
 .cg-numeracao input { width: 110px; min-width: 0; }
@@ -8,14 +9,36 @@
 /* Modelos: lista à esquerda, editor à direita */
 .cg-modelos { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 860px) { .cg-modelos { grid-template-columns: 1fr; } }
-.cg-lista-modelos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: sticky; top: 8px; }
-.cg-item-modelo {
-  display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
-  padding: 10px 12px; border-radius: var(--kt-r-p); border: 1px solid var(--kt-linha); background: var(--ext-color-bg);
+/* Lista de modelos: sigla em etiqueta de largura fixa (não quebra), nome com quebra normal, selos embaixo. */
+.cg-lista-modelos {
+  list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 6px;
+  position: sticky; top: 8px; max-height: calc(100vh - 140px); overflow-y: auto;
 }
-.cg-item-modelo > span:last-child { display: flex; flex-direction: column; }
+.cg-item-modelo {
+  display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: center;
+  width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  padding: 9px 10px; border-radius: var(--kt-r-p); border: 1px solid var(--kt-linha); background: var(--ext-color-bg);
+  transition: background .1s, border-color .1s;
+}
 .cg-item-modelo:hover { background: var(--kt-superficie); }
-.cg-item-modelo.cg-ativo { border-color: var(--ext-color-primary); background: var(--kt-suave); }
+.cg-item-modelo:focus-visible { outline: none; box-shadow: var(--kt-foco); }
+.cg-item-modelo.cg-ativo { border-color: var(--ext-color-primary); background: var(--kt-suave); box-shadow: inset 3px 0 0 var(--ext-color-primary); }
+.cg-item-modelo.cg-escondido .cg-item-nome { color: var(--ext-color-text-muted); }
+.cg-sigla {
+  display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: .72em; font-weight: 800; letter-spacing: .03em;
+  border-radius: 6px; background: var(--kt-superficie-2); color: var(--ext-color-text);
+}
+.cg-ativo .cg-sigla { background: var(--ext-color-primary); color: var(--ext-color-on-primary); }
+.cg-item-textos { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cg-item-nome { font-size: .88em; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.cg-item-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.cg-selo { font-size: .7em; font-weight: 600; line-height: 1; padding: 3px 7px; border-radius: 999px; background: var(--kt-superficie-2); color: var(--ext-color-text-muted); }
+.cg-selo-original { background: var(--kt-info-suave); color: var(--kt-info-cor); }
+.cg-selo-escondido { background: var(--kt-aviso-suave); color: var(--kt-aviso-cor); }
+/* Siglas em chip (tabela de orçamentos) também não quebram. */
+.kt-chip { white-space: nowrap; }
 .cg-editor { background: var(--ext-color-bg); border: 1px solid var(--kt-linha); border-radius: var(--kt-r); padding: 18px 20px; box-shadow: var(--kt-sombra); }
 .cg-editor .kt-campo input, .cg-editor .kt-campo select, .cg-editor .kt-campo textarea { max-width: none; }
 .cg-editor .kt-campo textarea { font-family: inherit; font-size: .9em; }
@@ -52,3 +75,4 @@
 .cg-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .cg-fieldset:disabled input, .cg-fieldset:disabled select, .cg-fieldset:disabled textarea { background: var(--kt-superficie); color: var(--ext-color-text); }
 .cg-novo { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--kt-linha-forte); }
+.cg-acoes-linha { display: inline-flex; align-items: center; gap: 10px; }

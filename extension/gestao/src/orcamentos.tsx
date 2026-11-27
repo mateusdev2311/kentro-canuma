@@ -99,10 +99,37 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
     return () => clearTimeout(t);
   }, [busca]);
 
+  const [recarga, setRecarga] = useState(0);
+  const [excluindo, setExcluindo] = useState<string | null>(null);
+
   useEffect(() => {
     setErro(null);
     api<Lista>(`/orcamentos?pagina=${pagina}${termo ? `&busca=${encodeURIComponent(termo)}` : ''}`).then(setLista, (e) => setErro(mensagemDeErro(e)));
-  }, [api, termo, pagina]);
+  }, [api, termo, pagina, recarga]);
+
+  const excluir = async (o: ItemOrcamento) => {
+    const r = await omni.ui
+      .confirm({
+        title: `Excluir o orçamento ${o.numero}`,
+        message:
+          `O orçamento ${o.numero} (${o.cliente}, ${dinheiro(o.valorCentavos / 100)}) e o PDF dele serão apagados e não podem ser recuperados. ` +
+          'O link do PDF que foi enviado ao cliente para de abrir. O número não é reaproveitado, e o valor gravado na oportunidade do CRM continua como está.',
+        okLabel: 'Excluir',
+        cancelLabel: 'Cancelar',
+      })
+      .catch(() => ({ confirmed: false }));
+    if (!r.confirmed) return;
+    setExcluindo(o.numero);
+    try {
+      await api(`/orcamentos/${encodeURIComponent(o.numero)}`, { method: 'DELETE' });
+      avisar(`Orçamento ${o.numero} excluído.`);
+      setRecarga((v) => v + 1);
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setExcluindo(null);
+    }
+  };
 
   const paginas = lista ? Math.max(1, Math.ceil(lista.total / lista.porPagina)) : 1;
   return (
@@ -156,9 +183,21 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
                   <td>{o.oportunidadeId ? <span class={`kt-selo ${o.gravadoNoCrm ? 'kt-selo-ok' : 'kt-selo-aviso'}`}>{o.gravadoNoCrm ? 'Gravado' : 'Pendente'}</span> : <span class="kt-muted">—</span>}</td>
                   <td>{o.enviadoEm ? <span class="kt-selo kt-selo-ok">Sim</span> : <span class="kt-muted">—</span>}</td>
                   <td>
-                    <a class="kt-link" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
-                      PDF
-                    </a>
+                    <span class="cg-acoes-linha">
+                      <a class="kt-link" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
+                        PDF
+                      </a>
+                      <button
+                        type="button"
+                        class="kt-botao kt-botao-perigo kt-botao-pequeno"
+                        title={`Excluir o orçamento ${o.numero}`}
+                        aria-label={`Excluir o orçamento ${o.numero}`}
+                        disabled={excluindo === o.numero}
+                        onClick={() => excluir(o)}
+                      >
+                        <Icone nome="lixeira" tamanho={14} />
+                      </button>
+                    </span>
                   </td>
                 </tr>
               ))}

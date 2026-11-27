@@ -288,6 +288,21 @@ describe('serviço Canumã', () => {
     });
   });
 
+  it('a Gestão exclui um orçamento: o link do PDF para de abrir e o número não volta', async () => {
+    const atendente = await entrar(app, kentro, '512');
+    const admin = await entrar(app, kentro, '1', INSTALACAO_GES);
+    const numero = `${MES}-002`;
+    const antes = await prisma.orcamento.findUniqueOrThrow({ where: { numero }, select: { tokenPdf: true } });
+
+    await http.delete(`/orcamentos/${numero}`).set('Authorization', `Bearer ${atendente}`).expect(403);
+    await http.delete(`/orcamentos/${numero}`).set('Authorization', `Bearer ${admin}`).expect(204);
+    await http.delete(`/orcamentos/${numero}`).set('Authorization', `Bearer ${admin}`).expect(404);
+    await http.get(`/pdf/${antes.tokenPdf}/Orcamento-Canuma-${numero}.pdf`).expect(404);
+
+    const n = await http.get('/orcamentos/numeracao').set('Authorization', `Bearer ${admin}`).expect(200);
+    expect(n.body.proximo).toBe(`${MES}-051`);
+  });
+
   it('serve as extensões com CORS e troca o endereço no manifest', async () => {
     const r = await http.get('/extensao/orcamentos/manifest.json').expect(200);
     expect(r.headers['access-control-allow-origin']).toBe('*');

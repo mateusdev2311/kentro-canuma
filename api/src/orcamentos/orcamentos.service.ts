@@ -135,6 +135,17 @@ export class OrcamentosService {
     await this.prisma.orcamento.update({ where: { numero }, data: { gravadoNoCrm: gravado, gravadoNoCrmEm: gravado ? new Date() : null } });
   }
 
+  /**
+   * Exclui o orçamento e o PDF (o link enviado ao cliente para de abrir). O número NÃO volta para a sequência:
+   * um número nunca se repete. O valor já gravado na oportunidade do CRM não é mexido.
+   */
+  async excluir(numero: string, usuarioId: string): Promise<void> {
+    const o = await this.prisma.orcamento.findUnique({ where: { numero }, select: { numero: true, cliente: true, oportunidadeId: true } });
+    if (!o) throw new ErroApi(404, 'ORCAMENTO_NAO_ENCONTRADO', 'Orçamento não encontrado.');
+    await this.prisma.orcamento.delete({ where: { numero } });
+    this.logger.warn(`Orçamento ${numero} excluído pelo usuário ${usuarioId}${o.oportunidadeId ? ` (oportunidade ${o.oportunidadeId})` : ''}.`);
+  }
+
   async marcarEnviado(numero: string): Promise<void> {
     await this.existente(numero);
     await this.prisma.orcamento.update({ where: { numero }, data: { enviadoEm: new Date() } });

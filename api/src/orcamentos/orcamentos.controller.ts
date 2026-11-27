@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsObject, IsOptional, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { Response } from 'express';
@@ -68,6 +68,14 @@ export class OrcamentosController {
   @HttpCode(204)
   async marcarEnviado(@Param('numero') numero: string) {
     await this.orcamentos.marcarEnviado(numero);
+  }
+
+  /** Só a Gestão (administradores) exclui. */
+  @Delete(':numero')
+  @SoAdmin()
+  @HttpCode(204)
+  async excluir(@Param('numero') numero: string, @Req() req: RequisicaoAutenticada) {
+    await this.orcamentos.excluir(numero, req.usuario.id);
   }
 
   @Get()

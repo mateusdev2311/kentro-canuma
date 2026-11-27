@@ -370,13 +370,18 @@ export function AbaModelos({ api, omni }: { api: Api; omni: Omni }) {
       <ul class="cg-lista-modelos">
         {modelos.map((m) => (
           <li key={m.id}>
-            <button type="button" class={`cg-item-modelo${m.id === aberto ? ' cg-ativo' : ''}`} onClick={() => setAberto(m.id)}>
-              <span class="kt-chip">{m.sigla}</span>
-              <span>
-                <strong>{m.nome}</strong>
-                <span class="kt-muted">
-                  {m.original ? 'original' : `v${m.versao}`}
-                  {!m.ativo && ' · escondido'}
+            <button
+              type="button"
+              class={`cg-item-modelo${m.id === aberto ? ' cg-ativo' : ''}${m.ativo ? '' : ' cg-escondido'}`}
+              aria-current={m.id === aberto ? 'true' : undefined}
+              onClick={() => setAberto(m.id)}
+            >
+              <span class="cg-sigla">{m.sigla}</span>
+              <span class="cg-item-textos">
+                <span class="cg-item-nome">{m.nome}</span>
+                <span class="cg-item-meta">
+                  <span class={m.original ? 'cg-selo cg-selo-original' : 'cg-selo'}>{m.original ? 'Original' : `Versão ${m.versao}`}</span>
+                  {!m.ativo && <span class="cg-selo cg-selo-escondido">Escondido</span>}
                 </span>
               </span>
             </button>
