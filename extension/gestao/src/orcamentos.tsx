@@ -162,7 +162,7 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
                 <th>Data</th>
                 <th>CRM</th>
                 <th>Enviado</th>
-                <th />
+                <th class="cg-col-acoes">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -182,7 +182,7 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
                   <td>{dataHora.format(new Date(o.criadoEm))}</td>
                   <td>{o.oportunidadeId ? <span class={`kt-selo ${o.gravadoNoCrm ? 'kt-selo-ok' : 'kt-selo-aviso'}`}>{o.gravadoNoCrm ? 'Gravado' : 'Pendente'}</span> : <span class="kt-muted">—</span>}</td>
                   <td>{o.enviadoEm ? <span class="kt-selo kt-selo-ok">Sim</span> : <span class="kt-muted">—</span>}</td>
-                  <td>
+                  <td class="cg-col-acoes">
                     <span class="cg-acoes-linha">
                       <a class="kt-link" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
                         PDF
@@ -196,6 +196,7 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
                         onClick={() => excluir(o)}
                       >
                         <Icone nome="lixeira" tamanho={14} />
+                        Excluir
                       </button>
                     </span>
                   </td>

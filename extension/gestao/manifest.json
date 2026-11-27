@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "id": "canuma.gestao",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "name": "Canumã — Gestão",
   "description": "Painel da diretoria: funil comercial, origens, motivos de perda, oportunidades paradas, orçamentos gerados e modelos de orçamento, com a comparação contra a linha de base.",
   "author": {

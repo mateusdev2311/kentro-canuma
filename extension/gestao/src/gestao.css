@@ -76,3 +76,7 @@
 .cg-fieldset:disabled input, .cg-fieldset:disabled select, .cg-fieldset:disabled textarea { background: var(--kt-superficie); color: var(--ext-color-text); }
 .cg-novo { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--kt-linha-forte); }
 .cg-acoes-linha { display: inline-flex; align-items: center; gap: 10px; }
+/* Coluna de ações presa à direita: o botão Excluir fica visível mesmo quando a tabela rola para o lado. */
+.kt-tabela .cg-col-acoes { position: sticky; right: 0; background: var(--ext-color-bg); box-shadow: -1px 0 0 var(--kt-linha); }
+.kt-tabela th.cg-col-acoes { z-index: 2; background: var(--kt-superficie); }
+.kt-tabela tbody tr:hover .cg-col-acoes { background: var(--kt-superficie); }
