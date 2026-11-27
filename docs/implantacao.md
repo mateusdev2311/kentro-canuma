@@ -57,13 +57,19 @@ Gere uma chave do MCP da instância Canumã só para o serviço e coloque em `KE
 
 1. **Numeração:** em Gestão › Orçamentos › Numeração, avance para depois do último número que a equipe usou à mão neste mês (ex.: se o último foi 26-11-049, digite 50). Ela só avança, nunca volta.
 2. **Oportunidade de teste:** crie uma oportunidade de teste no funil Qualificação, ligada a um contato de teste, e use só ela (a extensão grava o valor na oportunidade). Apague no final.
-3. **E-mail do atendente na assinatura:** `EMAILS_ATENDENTES` (ex.: `{"514":"comercial1@canuma.com.br"}`). Quem não estiver na lista sai com `EMAIL_PADRAO`.
-4. **Linha de base:** em Gestão › Visão geral, grave a linha de base (últimos 90 dias) **antes** de ligar as automações do projeto.
+3. **Linha de base:** em Gestão › Visão geral, grave a linha de base (últimos 90 dias) **antes** de ligar as automações do projeto.
+
+## Modelos de orçamento
+
+- Os **15 modelos originais** são o texto literal dos .docx que a Canumã mandou: título, escopo, caixa de preço (na ordem de cada arquivo), observações, termos, encerramento, e-mail e telefones da assinatura. As únicas trocas são os valores que viram campo (ambiente, taxas, ART, pavimentos, dados do edifício, dias previstos), com o valor do Word como padrão.
+- Os originais são **só leitura** na Gestão (dá apenas para esconder dos atendentes). Para mudar um texto, a Canumã abre o modelo e usa **"Criar novo modelo a partir deste"**: o modelo novo é editável e versionado.
+- A carga fica em `api/src/modelos/modelos-iniciais.ts`, gerada por `scripts/gerar-modelos.py` a partir do texto extraído dos .docx. Na subida, um original que ninguém editou é atualizado se a carga mudou; modelo editado na Gestão nunca é sobrescrito.
+- `EMAILS_ATENDENTES` e `EMAIL_PADRAO` só valem para modelos novos sem e-mail de assinatura próprio.
 
 ## Desenvolvimento
 
 - `npm run db:local`: Postgres embutido (porta 54359).
-- `npm test`: 28 testes, com Kentro falsa (canal e MCP): login pelo canal, modelos e versões, orçamento com PDF e link público, numeração concorrente, métricas, paradas e linha de base.
+- `npm test`: testes com Kentro falsa (canal e MCP): login pelo canal, modelos originais protegidos e modelos novos com versão, orçamento com PDF e link público, numeração concorrente, métricas, paradas e linha de base.
 - `npm run build && npm run pdf:exemplo`: gera em `exemplos/` um PDF de cada modelo com dados fictícios.
 
 ## Pontos a confirmar na Kentro real

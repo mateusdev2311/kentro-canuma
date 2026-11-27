@@ -1,6 +1,8 @@
-import { CampoModelo, ConteudoModelo, TipoCampo } from './tipos';
+import { CampoModelo, ConteudoModelo, LinhaCabecalho, LinhaCaixa, TipoCampo } from './tipos';
 
 const TIPOS: TipoCampo[] = ['texto', 'textoLongo', 'numero', 'moeda', 'linhas'];
+const LINHAS_CABECALHO: LinhaCabecalho[] = ['cliente', 'documento', 'endereco', 'contato', 'telefone', 'email', 'telefoneEmail', 'acompanhamento', 'orcamento'];
+const LINHAS_CAIXA: LinhaCaixa[] = ['valor', 'extras', 'pagamento', 'validade', 'horario'];
 /** Chaves reservadas: o cabeçalho e a caixa de preço já usam esses nomes. */
 const RESERVADAS = new Set(['email_atendente', 'cliente', 'documento', 'endereco', 'contato', 'telefone', 'email', 'acompanhamento', 'valor', 'pagamento', 'validade', 'horario']);
 
@@ -12,6 +14,7 @@ const listaDeTextos = (v: unknown, maxItens: number, maxTexto: number): v is str
 export function placeholders(conteudo: ConteudoModelo): Set<string> {
   const todos = [
     conteudo.titulo,
+    ...(conteudo.introducao ?? []),
     ...conteudo.escopo,
     ...conteudo.observacoes,
     ...conteudo.termos,
@@ -27,7 +30,17 @@ export function validarConteudo(bruto: unknown): string[] {
   const c = bruto as Partial<ConteudoModelo> | null;
   if (!c || typeof c !== 'object') return ['Conteúdo do modelo ausente.'];
   if (!texto(c.titulo, 300) || !c.titulo.trim()) erros.push('Título obrigatório (até 300 caracteres).');
-  if (!(c.institucional === null || c.institucional === 'programa' || c.institucional === 'gestao')) erros.push('Bloco institucional inválido.');
+  if (!(c.institucional === null || c.institucional === 'programa' || c.institucional === 'gestao' || c.institucional === 'gestao_online')) {
+    erros.push('Bloco institucional inválido.');
+  }
+  if (c.cabecalho != null && (!Array.isArray(c.cabecalho) || c.cabecalho.length > 12 || !c.cabecalho.every((l) => LINHAS_CABECALHO.includes(l)))) {
+    erros.push('Linhas do cabeçalho inválidas.');
+  }
+  if (c.introducao != null && !listaDeTextos(c.introducao, 10, 2000)) erros.push('Introdução: até 10 parágrafos de até 2.000 caracteres.');
+  if (c.encerramento != null && !texto(c.encerramento, 1000)) erros.push('Encerramento inválido.');
+  if (c.assinatura != null && (typeof c.assinatura !== 'object' || !texto(c.assinatura.email, 120) || !texto(c.assinatura.telefones, 120))) {
+    erros.push('Assinatura inválida (e-mail e telefones).');
+  }
   if (!listaDeTextos(c.escopo, 80, 2000)) erros.push('Escopo: até 80 linhas de até 2.000 caracteres.');
   if (!listaDeTextos(c.observacoes, 40, 2000)) erros.push('Observações: até 40 linhas de até 2.000 caracteres.');
   if (!listaDeTextos(c.termos, 60, 3000)) erros.push('Termos: até 60 parágrafos de até 3.000 caracteres.');
@@ -45,6 +58,7 @@ export function validarConteudo(bruto: unknown): string[] {
     if (!(cx.validadeDias === null || (Number.isInteger(cx.validadeDias) && cx.validadeDias > 0 && cx.validadeDias <= 365))) erros.push('Validade: dias entre 1 e 365, ou vazia.');
     if (cx.complementoValor != null && !texto(cx.complementoValor, 200)) erros.push('Complemento do valor inválido.');
     if (cx.extras != null && !listaDeTextos(cx.extras, 6, 200)) erros.push('Linhas extras da caixa: até 6, de até 200 caracteres.');
+    if (cx.ordem != null && (!Array.isArray(cx.ordem) || !cx.ordem.every((l) => LINHAS_CAIXA.includes(l)))) erros.push('Ordem da caixa de preço inválida.');
   }
 
   const campos = c.campos;

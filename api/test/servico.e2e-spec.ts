@@ -99,37 +99,70 @@ describe('serviço Canumã', () => {
   });
 
   describe('modelos', () => {
-    it('carrega os 14 modelos na subida e não duplica numa segunda carga', async () => {
+    it('carrega os 15 modelos na subida e não duplica numa segunda carga', async () => {
       const token = await entrar(app, kentro);
       const r = await http.get('/modelos').set('Authorization', `Bearer ${token}`).expect(200);
-      expect(r.body.modelos).toHaveLength(14);
-      expect(r.body.modelos[0]).toMatchObject({ id: 'consumo-alto-residencial', sigla: 'C ALT', versao: 1 });
+      expect(r.body.modelos).toHaveLength(15);
+      expect(r.body.modelos[0]).toMatchObject({ id: 'consumo-alto-residencial', sigla: 'C ALT', versao: 1, original: true });
       expect(await app.get(ModelosService).carregarIniciais()).toBe(0);
     });
 
-    it('a Gestão grava uma versão nova e recusa conteúdo inválido', async () => {
+    it('os originais não se editam (só escondem); o caminho é criar um modelo novo a partir deles', async () => {
       const admin = await entrar(app, kentro, '1', INSTALACAO_GES);
       const { body } = await http.get('/modelos/todos').set('Authorization', `Bearer ${admin}`).expect(200);
       const piscina = body.modelos.find((m: { id: string }) => m.id === 'piscina');
 
-      const ruim = await http
+      const recusa = await http
         .put('/modelos/piscina')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ conteudo: { ...piscina.conteudo, caixa: { ...piscina.conteudo.caixa, validadeDias: 10 } } })
+        .expect(409);
+      expect(recusa.body.erro.codigo).toBe('MODELO_ORIGINAL');
+      await http.put('/modelos/piscina').set('Authorization', `Bearer ${admin}`).send({ ativo: false }).expect(200);
+      await http.put('/modelos/piscina').set('Authorization', `Bearer ${admin}`).send({ ativo: true }).expect(200);
+
+      const novo = await http
+        .post('/modelos')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ baseId: 'piscina', nome: 'Piscina com validade', sigla: 'PISC' })
+        .expect(201);
+      expect(novo.body).toMatchObject({ id: 'piscina-com-validade', original: false, versao: 1 });
+      expect(novo.body.conteudo).toEqual(piscina.conteudo);
+      await http.post('/modelos').set('Authorization', `Bearer ${admin}`).send({ baseId: 'piscina', nome: 'piscina com VALIDADE', sigla: 'P' }).expect(409);
+
+      const ruim = await http
+        .put('/modelos/piscina-com-validade')
         .set('Authorization', `Bearer ${admin}`)
         .send({ conteudo: { ...piscina.conteudo, escopo: ['{{nao_existe}}'] } })
         .expect(400);
       expect(ruim.body.erros.join(' ')).toContain('{{nao_existe}}');
 
       const ok = await http
-        .put('/modelos/piscina')
+        .put('/modelos/piscina-com-validade')
         .set('Authorization', `Bearer ${admin}`)
         .send({ conteudo: { ...piscina.conteudo, caixa: { ...piscina.conteudo.caixa, validadeDias: 10 } } })
         .expect(200);
-      expect(ok.body).toMatchObject({ id: 'piscina', versao: 2 });
-      const versoes = await http.get('/modelos/piscina/versoes').set('Authorization', `Bearer ${admin}`).expect(200);
+      expect(ok.body).toMatchObject({ id: 'piscina-com-validade', versao: 2 });
+      const versoes = await http.get('/modelos/piscina-com-validade/versoes').set('Authorization', `Bearer ${admin}`).expect(200);
       expect(versoes.body.versoes.map((v: { versao: number; criadoPor: string | null }) => [v.versao, v.criadoPor])).toEqual([
         [2, '1'],
-        [1, null],
+        [1, '1'],
       ]);
+    });
+
+    it('a carga devolve o texto original a modelo que ninguém editou, e não toca no editado', async () => {
+      const servico = app.get(ModelosService);
+      // Simula a transcrição antiga gravada pela carga num original.
+      await prisma.modeloVersao.update({ where: { modeloId_versao: { modeloId: 'hidrante', versao: 1 } }, data: { conteudo: { titulo: 'texto antigo' } } });
+      expect(await servico.carregarIniciais()).toBe(1);
+      const h = await servico.atual('hidrante');
+      expect(h.versao).toBe(2);
+      expect(h.conteudo.titulo).toBe('PROPOSTA DE TESTES – DETECÇÃO DE VAZAMENTOS EM TUBULAÇÕES DE HIDRANTE');
+      // Versão gravada por um administrador: a carga não mexe.
+      await prisma.modeloVersao.update({ where: { modeloId_versao: { modeloId: 'hidrante', versao: 2 } }, data: { criadoPor: '1', conteudo: { titulo: 'editado' } } });
+      expect(await servico.carregarIniciais()).toBe(0);
+      await prisma.modeloVersao.update({ where: { modeloId_versao: { modeloId: 'hidrante', versao: 2 } }, data: { criadoPor: null } });
+      await servico.carregarIniciais();
     });
   });
 
@@ -148,7 +181,8 @@ describe('serviço Canumã', () => {
       expect(r.body.documento.numero).toBe(`${MES}-___`);
       expect(r.body.documento.assinatura).toEqual({
         nome: 'Vanessa Carotti',
-        linhas: ['www.canuma.com.br', 'comercial3@canuma.com.br', '(11) 94373-7770 · (19) 99830-1179', 'facebook.com/canumaagua'],
+        // E-mail e telefones do Word do modelo Infiltração; o nome é o de quem gerou.
+        linhas: ['www.canuma.com.br', 'comercial1@canuma.com.br', '(11) 94373-7770 (19) 99830-1179', 'facebook.com/canumaagua'],
       });
       expect(await prisma.orcamento.count()).toBe(0);
     });

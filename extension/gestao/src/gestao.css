@@ -47,3 +47,8 @@
 .kt-barra-valor { font-size: .86em; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 48px; }
 .kt-barra-dica { top: auto; bottom: calc(100% + 4px); left: 30%; z-index: 2; }
 .kt-barras-vazio { padding: 18px 0; text-align: center; }
+
+/* Editor: original fica só leitura; criar modelo novo no fim */
+.cg-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cg-fieldset:disabled input, .cg-fieldset:disabled select, .cg-fieldset:disabled textarea { background: var(--kt-superficie); color: var(--ext-color-text); }
+.cg-novo { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--kt-linha-forte); }

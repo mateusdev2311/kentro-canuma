@@ -66,9 +66,9 @@ describe('dinheiro e numeração', () => {
 });
 
 describe('modelos iniciais', () => {
-  it('são 14, todos válidos, com ids únicos', () => {
-    expect(MODELOS_INICIAIS).toHaveLength(14);
-    expect(new Set(MODELOS_INICIAIS.map((m) => m.id)).size).toBe(14);
+  it('são 15 (os 14 modelos e o orçamento curto), todos válidos, com ids únicos', () => {
+    expect(MODELOS_INICIAIS).toHaveLength(15);
+    expect(new Set(MODELOS_INICIAIS.map((m) => m.id)).size).toBe(15);
     for (const m of MODELOS_INICIAIS) expect([m.id, validarConteudo(m.conteudo)]).toEqual([m.id, []]);
   });
   it('não trazem dados de clientes dos .docx', () => {
@@ -106,15 +106,34 @@ describe('documento', () => {
       { tipo: 'item', texto: 'Térreo' },
       { tipo: 'item', texto: '1º andar' },
     ]);
-    expect(d.escopo.some((b) => b.texto.includes('taxa de R$ 450,00 pelo'))).toBe(true);
-    expect(d.caixa).toEqual([
+    // Texto literal do Word, com o valor do campo no lugar.
+    expect(d.escopo.some((b) => b.texto.includes('taxa de R$ 450,00 reais pelo'))).toBe(true);
+    // Caixa na ordem do Word do Teste Preventivo: valor, ART, horário, pagamento, validade.
+    expect(d.caixa.map((l) => l.texto)).toEqual([
       'Valor dos testes: R$ 7.890,00',
       'Valor da ART: R$ 1.300,00',
+      'Durante a semana',
       'Condições de Pagamento: 7 dias',
       'Validade da Proposta: 10 dias',
-      'Durante a semana',
     ]);
-    expect(d.termos.at(-1)).toContain('por e-mail: comercial1@canuma.com.br,');
+    expect(d.caixa.map((l) => l.destaque)).toEqual([true, false, false, false, false]);
+    expect(d.tituloTermos).toBe('CONDIÇÕES E TERMOS DE GARANTIA PARA REALIZAÇÃO DOS TESTES');
+    expect(d.termos.at(-1)!.texto).toContain('por e-mail: comercial3@canuma.com.br,');
+    expect(d.encerramento).toMatch(/^A Canumã agradece o contato/);
+    // Assinatura do modelo (e-mail e telefones do Word), com o nome de quem gerou.
+    expect(d.assinatura).toEqual({ nome: 'Valéria', linhas: ['www.canuma.com.br', 'comercial1@canuma.com.br', '(11) 94373-7770 (19) 99830-1179', 'facebook.com/canumaagua'] });
+  });
+
+  it('usa a linha "Telefone e E-mail" e a ordem do cabeçalho de cada modelo', () => {
+    const { dados } = validarDados(preventivo, {
+      ...bruto,
+      cabecalho: { ...bruto.cabecalho, telefone: '(11) 9999-0000', email: 'a@b.com' },
+      campos: { ...bruto.campos, taxa_retorno: '450' },
+    });
+    const d = montarDocumento(preventivo, dados, { numero: '26-11-001', data: new Date(), atendenteNome: 'x', emailAtendente: 'x', telefones: 'x' });
+    expect(d.cabecalho.find((l) => l.rotulo === 'Telefone e E-mail')?.valor).toBe('(11) 9999-0000 / a@b.com');
+    const cond = MODELOS_INICIAIS.find((m) => m.id === 'diagnostico-condominio')!.conteudo;
+    expect(cond.cabecalho).toEqual(['cliente', 'endereco', 'contato', 'acompanhamento', 'email', 'documento', 'orcamento']);
   });
 
   it('substituir some com o placeholder vazio sem deixar espaço sobrando', () => {

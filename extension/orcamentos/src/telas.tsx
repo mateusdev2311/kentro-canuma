@@ -108,6 +108,10 @@ export function Preencher({
     mudar({ ...formulario, campos });
   };
   const centavos = centavosDe(formulario.preco.valor);
+  // Só as linhas de cabeçalho que este modelo usa (como no Word dele).
+  const linhas = modelo.conteudo.cabecalho;
+  const usa = (...l: string[]) => !linhas || l.some((x) => (linhas as string[]).includes(x));
+  const rotuloValor = modelo.conteudo.caixa.rotuloValor.replace(/[:\s]+$/, '');
 
   return (
     <div class="co-form">
@@ -137,15 +141,21 @@ export function Preencher({
         <Campo rotulo="Contato (nome e telefone)" obrigatorio>
           <input type="text" {...cab('contato')} />
         </Campo>
-        <Campo rotulo="Telefone">
-          <input type="text" inputMode="tel" {...cab('telefone')} />
-        </Campo>
-        <Campo rotulo="E-mail para NF e boleto">
-          <input type="email" {...cab('email')} />
-        </Campo>
-        <Campo rotulo="Acompanhamento" ajuda="Quem acompanha os testes no local.">
-          <input type="text" {...cab('acompanhamento')} />
-        </Campo>
+        {usa('telefone', 'telefoneEmail') && (
+          <Campo rotulo="Telefone">
+            <input type="text" inputMode="tel" {...cab('telefone')} />
+          </Campo>
+        )}
+        {usa('email', 'telefoneEmail') && (
+          <Campo rotulo="E-mail para NF e boleto">
+            <input type="email" {...cab('email')} />
+          </Campo>
+        )}
+        {usa('acompanhamento') && (
+          <Campo rotulo="Acompanhamento" ajuda="Quem acompanha os testes no local.">
+            <input type="text" {...cab('acompanhamento')} />
+          </Campo>
+        )}
       </div>
 
       {modelo.conteudo.campos.length > 0 && (
@@ -161,7 +171,7 @@ export function Preencher({
 
       <h3 class="co-secao">Valor e condições</h3>
       <div class="co-grade">
-        <Campo rotulo={`${modelo.conteudo.caixa.rotuloValor} (R$)`} obrigatorio ajuda={centavos ? dinheiro(centavos / 100) : 'Sempre digitado pelo atendente.'}>
+        <Campo rotulo={`${rotuloValor} (R$)`} obrigatorio ajuda={centavos ? dinheiro(centavos / 100) : 'Sempre digitado pelo atendente.'}>
           <input type="text" inputMode="decimal" placeholder="0,00" {...preco('valor')} />
         </Campo>
         <Campo rotulo="Validade da proposta (dias)" ajuda="Em branco: não aparece no orçamento.">
@@ -220,20 +230,22 @@ export function Previa({ doc }: { doc: Documento }) {
           </p>
         </details>
       )}
+      {doc.introducao.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
       <h3 class="co-folha-titulo">{doc.titulo}</h3>
       <Blocos blocos={doc.escopo} />
       <div class="co-folha-caixa">
-        {doc.caixa.map((l, i) => (i === 0 ? <strong key={i}>{l}</strong> : <span key={i}>{l}</span>))}
+        {doc.caixa.map((l, i) => (l.destaque ? <strong key={i}>{l.texto}</strong> : <span key={i}>{l.texto}</span>))}
       </div>
       <Blocos blocos={doc.observacoes} />
       <details class="co-folha-termos">
-        <summary>{doc.tituloTermos} ({doc.termos.length} itens)</summary>
-        {doc.termos.map((t, i) => (
-          <p key={i} class="co-item">
-            {t}
-          </p>
-        ))}
+        <summary>
+          {doc.tituloTermos} ({doc.termos.length} itens)
+        </summary>
+        <Blocos blocos={doc.termos} />
       </details>
+      <p>{doc.encerramento}</p>
       <p class="co-folha-assinatura">
         Atenciosamente,
         <br />

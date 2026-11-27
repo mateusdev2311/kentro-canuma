@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { IsBoolean, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import { RequisicaoAutenticada, SessaoGuard, SoAdmin } from '../acesso/sessao.guard';
 import { ModelosService } from './modelos.service';
@@ -24,10 +24,31 @@ class SalvarModeloDto {
   conteudo?: Record<string, unknown>;
 }
 
+class CriarModeloDto {
+  @IsString()
+  @MaxLength(60)
+  baseId!: string;
+
+  @IsString()
+  @MaxLength(80)
+  nome!: string;
+
+  @IsString()
+  @MaxLength(12)
+  sigla!: string;
+}
+
 @Controller('modelos')
 @UseGuards(SessaoGuard)
 export class ModelosController {
   constructor(private readonly modelos: ModelosService) {}
+
+  /** Modelo novo a partir de outro (é assim que a Canumã muda um texto: os originais não se editam). */
+  @Post()
+  @SoAdmin()
+  criar(@Body() corpo: CriarModeloDto, @Req() req: RequisicaoAutenticada) {
+    return this.modelos.criar(corpo, req.usuario.id);
+  }
 
   /** Modelos ativos, para a tela do atendente. */
   @Get()

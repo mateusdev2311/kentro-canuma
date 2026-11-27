@@ -1,5 +1,7 @@
 export type TipoCampo = 'texto' | 'textoLongo' | 'numero' | 'moeda' | 'linhas';
 
+export type LinhaCabecalho = 'cliente' | 'documento' | 'endereco' | 'contato' | 'telefone' | 'email' | 'telefoneEmail' | 'acompanhamento' | 'orcamento';
+
 export interface CampoModelo {
   chave: string;
   rotulo: string;
@@ -16,7 +18,9 @@ export interface Modelo {
   versao: number;
   conteudo: {
     titulo: string;
-    rotulos?: { documento?: string; endereco?: string };
+    /** Linhas do cabeçalho na ordem do modelo (ausente = todas). */
+    cabecalho?: LinhaCabecalho[];
+    rotulos?: { documento?: string; endereco?: string; telefoneEmail?: string };
     escopo: string[];
     campos: CampoModelo[];
     caixa: { rotuloValor: string; pagamento: string; validadeDias: number | null; horario: string };
@@ -59,12 +63,13 @@ export interface Documento {
   local: string;
   cabecalho: { rotulo: string; valor: string }[];
   institucional: { titulo: string; paragrafos: string[]; chamada: string } | null;
+  introducao: string[];
   titulo: string;
   escopo: Bloco[];
-  caixa: string[];
+  caixa: { texto: string; destaque: boolean }[];
   observacoes: Bloco[];
   tituloTermos: string;
-  termos: string[];
+  termos: Bloco[];
   encerramento: string;
   assinatura: { nome: string; linhas: string[] };
 }

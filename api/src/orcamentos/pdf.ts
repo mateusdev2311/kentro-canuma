@@ -51,24 +51,26 @@ function item(doc: Pdf, texto: string, recuo: number, marcador: string, tamanho 
   doc.moveDown(0.25);
 }
 
-function desenharBlocos(doc: Pdf, blocos: Bloco[]): void {
+function desenharBlocos(doc: Pdf, blocos: Bloco[], tamanho = 10): void {
   for (const b of blocos) {
     if (b.tipo === 'subtitulo') {
-      doc.font(NEGRITO).fontSize(10);
+      doc.font(NEGRITO).fontSize(tamanho);
       reservar(doc, doc.currentLineHeight(true) * 3);
       doc.moveDown(0.3).fillColor(AZUL).text(b.texto, MARGEM.esquerda, doc.y, { width: AREA });
       doc.moveDown(0.25).fillColor(TEXTO);
-    } else if (b.tipo === 'paragrafo') paragrafo(doc, b.texto);
-    else if (b.tipo === 'subitem') item(doc, b.texto, 18, '–');
-    else item(doc, b.texto, 4, '•');
+    } else if (b.tipo === 'paragrafo') paragrafo(doc, b.texto, { tamanho });
+    else if (b.tipo === 'subitem') item(doc, b.texto, 18, '–', tamanho);
+    else item(doc, b.texto, 4, '•', tamanho);
   }
 }
 
-function caixaDePreco(doc: Pdf, linhas: string[]): void {
+function caixaDePreco(doc: Pdf, caixa: Documento['caixa']): void {
   const pad = 12;
   const largura = AREA;
+  const linhas = caixa.map((l) => l.texto);
+  const destaque = (i: number) => caixa[i].destaque;
   doc.fontSize(10.5);
-  const alturas = linhas.map((l, i) => doc.font(i === 0 ? NEGRITO : NORMAL).heightOfString(l, { width: largura - pad * 2 }) + 3);
+  const alturas = linhas.map((l, i) => doc.font(destaque(i) ? NEGRITO : NORMAL).fontSize(destaque(i) ? 11.5 : 10.5).heightOfString(l, { width: largura - pad * 2 }) + 3);
   const altura = alturas.reduce((a, b) => a + b, 0) + pad * 2;
   doc.moveDown(0.6);
   reservar(doc, altura + 8);
@@ -77,8 +79,8 @@ function caixaDePreco(doc: Pdf, linhas: string[]): void {
   let yLinha = y + pad;
   linhas.forEach((l, i) => {
     doc
-      .font(i === 0 ? NEGRITO : NORMAL)
-      .fontSize(i === 0 ? 11.5 : 10.5)
+      .font(destaque(i) ? NEGRITO : NORMAL)
+      .fontSize(destaque(i) ? 11.5 : 10.5)
       .fillColor(AZUL)
       .text(l, MARGEM.esquerda + pad, yLinha, { width: largura - pad * 2 });
     yLinha += alturas[i];
@@ -133,13 +135,17 @@ export function renderizarPdf(d: Documento, papel: Buffer | null): Promise<Buffe
         paragrafo(doc, d.institucional.chamada, { negrito: true });
       }
 
+      if (d.introducao.length) {
+        doc.moveDown(0.6);
+        d.introducao.forEach((p) => paragrafo(doc, p));
+      }
       titulo(doc, d.titulo);
       desenharBlocos(doc, d.escopo);
       caixaDePreco(doc, d.caixa);
       if (d.observacoes.length) desenharBlocos(doc, d.observacoes);
 
       titulo(doc, d.tituloTermos, AZUL, 10);
-      for (const t of d.termos) item(doc, t, 0, '•', 8.8);
+      desenharBlocos(doc, d.termos, 8.8);
 
       // Encerramento e assinatura juntos, sem quebrar
       doc.moveDown(0.6);
