@@ -187,13 +187,6 @@ export function App({ omni, ctx }: { omni: Omni; ctx: CtxOmni }) {
 
   return (
     <main class="co">
-      <header class="co-topo">
-        <h1>Orçamentos</h1>
-        <button type="button" class="kt-botao kt-botao-fantasma kt-botao-pequeno" title="Recarregar" aria-label="Recarregar" onClick={() => setRecarga((v) => v + 1)}>
-          <Icone nome="atualizar" tamanho={14} />
-        </button>
-      </header>
-
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       {!modelos || !contexto ? (
         !erro && <Carregando texto="Carregando o atendimento…" />
@@ -208,6 +201,7 @@ export function App({ omni, ctx }: { omni: Omni; ctx: CtxOmni }) {
               enviar={enviar}
               crm={crm}
               tentarCrm={(o) => gravarCrm(o.numero, o.oportunidadeId, o.valorCentavos)}
+              recarregar={() => setRecarga((v) => v + 1)}
             />
           )}
 

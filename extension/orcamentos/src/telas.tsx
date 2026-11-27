@@ -286,7 +286,9 @@ export function OrcamentosDoAtendimento({
   enviar,
   crm,
   tentarCrm,
+  recarregar,
 }: {
+  recarregar: () => void;
   itens: ItemAtendimento[];
   enviando: string | null;
   enviar: (item: ItemAtendimento) => void;
@@ -296,7 +298,12 @@ export function OrcamentosDoAtendimento({
 }) {
   return (
     <section class="co-salvos" aria-label="Orçamentos deste atendimento">
-      <h3 class="co-secao">Orçamentos deste atendimento</h3>
+      <div class="co-salvos-topo">
+        <h3 class="co-secao">Orçamentos deste atendimento</h3>
+        <button type="button" class="kt-botao kt-botao-fantasma kt-botao-pequeno" title="Recarregar" aria-label="Recarregar" onClick={recarregar}>
+          <Icone nome="atualizar" tamanho={13} />
+        </button>
+      </div>
       {itens.length === 0 ? (
         <p class="kt-muted co-vazio">Nenhum orçamento gerado ainda. Escolha o modelo abaixo.</p>
       ) : (

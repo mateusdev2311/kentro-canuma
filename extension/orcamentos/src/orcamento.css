@@ -66,3 +66,5 @@
 
 .co-marca { text-align: center; font-size: .75em; color: var(--ext-color-text-muted); margin: 16px 0 0; }
 .co-item-acoes a { text-decoration: none; }
+.co-salvos-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.co-salvos-topo .co-secao { margin: 4px 0 8px; }

@@ -79,6 +79,11 @@ export interface Omni {
     toast(msg: string, tipo?: 'success' | 'error' | 'info' | 'warn'): Promise<unknown>;
     confirm(opts: { title?: string; message: string; okLabel?: string; cancelLabel?: string }): Promise<{ confirmed: boolean }>;
     close?(): Promise<unknown>;
+    /** Ajusta a altura do container (painel lateral); ignorado nos lugares de altura fixa. */
+    resize?(altura: number): Promise<unknown>;
+  };
+  session?: {
+    getUser(): Promise<{ id?: number; name?: string; type?: number; email?: string }>;
   };
   storage: {
     get(chave: string): Promise<unknown>;
