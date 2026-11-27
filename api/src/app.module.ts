@@ -12,7 +12,7 @@ import { GestaoService } from './crm/gestao.service';
 import { McpClient } from './crm/mcp.client';
 import { ModelosController } from './modelos/modelos.controller';
 import { ModelosService } from './modelos/modelos.service';
-import { OrcamentosController, PdfPublicoController } from './orcamentos/orcamentos.controller';
+import { OrcamentosController, PdfPublicoController, VisualizadorController } from './orcamentos/orcamentos.controller';
 import { OrcamentosService } from './orcamentos/orcamentos.service';
 import { SaudeController } from './saude/saude.controller';
 
@@ -38,7 +38,7 @@ export class AppModule {
         McpClient,
         GestaoService,
       ],
-      controllers: [SaudeController, ExtensaoController, AcessoController, ModelosController, OrcamentosController, PdfPublicoController, GestaoController],
+      controllers: [SaudeController, ExtensaoController, AcessoController, ModelosController, OrcamentosController, PdfPublicoController, VisualizadorController, GestaoController],
     };
   }
 }

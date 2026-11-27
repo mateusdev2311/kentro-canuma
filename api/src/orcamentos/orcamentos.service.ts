@@ -69,6 +69,19 @@ export class OrcamentosService {
     return `${this.config.urlPublica}/pdf/${token}/${nomeArquivo(numero)}`;
   }
 
+  /** Página que mostra o PDF dentro da Kentro (o visualizador do Chrome é bloqueado lá: ver visualizador.ts). */
+  verUrl(numero: string, token: string): string {
+    return `${this.config.urlPublica}/ver/${token}/${nomeArquivo(numero)}`;
+  }
+
+  /** Dados da página de visualização, sem carregar o PDF. */
+  async visualizacao(token: string, arquivo: string): Promise<{ numero: string; pdfUrl: string; nomeArquivo: string } | null> {
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
+    const o = await this.prisma.orcamento.findUnique({ where: { tokenPdf: token }, select: { numero: true } });
+    if (!o || arquivo !== nomeArquivo(o.numero)) return null;
+    return { numero: o.numero, pdfUrl: this.pdfUrl(o.numero, token), nomeArquivo: nomeArquivo(o.numero) };
+  }
+
   /** Prévia: o documento montado, com o número que ainda vai ser reservado. Não grava nada. */
   async previa(pedido: PedidoOrcamento, usuario: Usuario): Promise<{ documento: Documento; erros: string[] }> {
     const modelo = await this.modelos.atual(pedido.modeloId);
@@ -197,6 +210,7 @@ export class OrcamentosService {
         atendente: o.atendenteNome ?? `Usuário ${o.atendenteId}`,
         criadoEm: o.criadoEm.toISOString(),
         pdfUrl: this.pdfUrl(o.numero, o.tokenPdf),
+        verUrl: this.verUrl(o.numero, o.tokenPdf),
         nomeArquivo: nomeArquivo(o.numero),
         mensagem: MENSAGEM_PADRAO,
         gravadoNoCrm: o.gravadoNoCrm,
@@ -253,6 +267,7 @@ export class OrcamentosService {
         atendente: o.atendenteNome ?? `Usuário ${o.atendenteId}`,
         criadoEm: o.criadoEm.toISOString(),
         pdfUrl: this.pdfUrl(o.numero, o.tokenPdf),
+        verUrl: this.verUrl(o.numero, o.tokenPdf),
         gravadoNoCrm: o.gravadoNoCrm,
         enviadoEm: o.enviadoEm?.toISOString() ?? null,
         oportunidadeId: o.oportunidadeId,

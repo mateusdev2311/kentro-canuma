@@ -158,13 +158,13 @@ export function App({ omni, ctx }: { omni: Omni; ctx: CtxOmni }) {
   };
 
   /**
-   * O iframe da extensão é isolado: link em outra guia e download são bloqueados. O PDF abre num diálogo da
-   * própria Kentro (omni.ui.openEmbed), no visualizador do navegador, que tem os botões de baixar e imprimir.
+   * O iframe da extensão é isolado, e o Chrome bloqueia o visualizador de PDF em tudo o que ele abre. O PDF
+   * abre num diálogo da Kentro (omni.ui.openEmbed) na página /ver do serviço (PDF.js), com Baixar e Imprimir.
    * Se a Kentro recusar, o link vai para a área de transferência para colar numa guia nova.
    */
   const verPdf = async (o: ItemAtendimento) => {
     try {
-      const r = await omni.ui.openEmbed?.({ url: o.pdfUrl, size: 'xl', title: `Orçamento ${o.numero} — ${o.cliente}` });
+      const r = await omni.ui.openEmbed?.({ url: o.verUrl, size: 'xl', title: `Orçamento ${o.numero} — ${o.cliente}` });
       if (r?.opened) return;
     } catch {
       // segue para o link copiado

@@ -94,6 +94,8 @@ export interface ItemAtendimento {
   atendente: string;
   criadoEm: string;
   pdfUrl: string;
+  /** Página com o PDF (PDF.js) para abrir dentro da Kentro. */
+  verUrl: string;
   nomeArquivo: string;
   mensagem: string;
   gravadoNoCrm: boolean;

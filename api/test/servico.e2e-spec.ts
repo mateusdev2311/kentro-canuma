@@ -287,6 +287,16 @@ describe('serviço Canumã', () => {
       const caminho = new URL(item.pdfUrl).pathname;
       expect((await http.get(caminho).expect(200)).headers['content-disposition']).toMatch(/^inline/);
       expect((await http.get(`${caminho}?baixar=1`).expect(200)).headers['content-disposition']).toMatch(/^attachment/);
+      expect((await http.get(caminho).expect(200)).headers['access-control-allow-origin']).toBe('*');
+
+      // Visualizador (PDF.js) para abrir de dentro da Kentro, onde o visualizador do Chrome é bloqueado.
+      expect(item.verUrl).toBe(item.pdfUrl.replace('/pdf/', '/ver/'));
+      const ver = await http.get(new URL(item.verUrl).pathname).expect(200);
+      expect(ver.headers['content-type']).toMatch(/text\/html/);
+      expect(ver.text).toContain(`Orçamento ${item.numero}`);
+      expect(ver.text).toContain(item.pdfUrl);
+      await http.get(new URL(item.verUrl).pathname.replace(item.numero, '99-99-999')).expect(404);
+      await http.get('/ver/curto/Orcamento-Canuma-26-11-001.pdf').expect(404);
     });
   });
 

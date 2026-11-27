@@ -5,6 +5,7 @@ import { Response } from 'express';
 import { RequisicaoAutenticada, SessaoGuard, SoAdmin } from '../acesso/sessao.guard';
 import { ErroApi } from '../comum/erros';
 import { OrcamentosService } from './orcamentos.service';
+import { htmlVisualizador } from './visualizador';
 
 class CabecalhoDto {
   @IsString() @MaxLength(400) cliente!: string;
@@ -120,10 +121,29 @@ export class PdfPublicoController {
     const achado = await this.orcamentos.pdfPublico(token, arquivo);
     if (!achado) throw new ErroApi(404, 'NAO_ENCONTRADO', 'Orçamento não encontrado.');
     res.setHeader('Content-Type', 'application/pdf');
+    // A página de visualização (/ver) roda isolada dentro da Kentro, com origem opaca: o PDF.js busca o arquivo daqui.
+    res.setHeader('Access-Control-Allow-Origin', '*');
     // ?baixar=1 salva o arquivo (botão Baixar do painel); sem ele, o PDF abre no navegador (link do cliente).
     res.setHeader('Content-Disposition', `${baixar ? 'attachment' : 'inline'}; filename="${achado.arquivo}"`);
     res.setHeader('Cache-Control', 'private, max-age=3600');
     res.setHeader('X-Robots-Tag', 'noindex');
     res.send(achado.pdf);
+  }
+}
+
+/** Visualizador do PDF (PDF.js) para abrir de dentro da Kentro. Sem sessão: o token no caminho é a chave. */
+@Controller('ver')
+export class VisualizadorController {
+  constructor(private readonly orcamentos: OrcamentosService) {}
+
+  @Get(':token/:arquivo')
+  async ver(@Param('token') token: string, @Param('arquivo') arquivo: string, @Res() res: Response) {
+    const dados = await this.orcamentos.visualizacao(token, arquivo);
+    if (!dados) throw new ErroApi(404, 'NAO_ENCONTRADO', 'Orçamento não encontrado.');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.send(htmlVisualizador(dados));
   }
 }

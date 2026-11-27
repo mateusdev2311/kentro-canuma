@@ -3,6 +3,7 @@ import { Api, mensagemDeErro } from '../../comum/api';
 import { Aviso, Carregando, Vazio } from '../../comum/componentes';
 import { dinheiro } from '../../comum/formato';
 import { Icone } from '../../comum/icones';
+import { copiar } from '../../comum/copiar';
 import { avisar, Omni } from '../../comum/omni';
 
 interface ItemOrcamento {
@@ -15,6 +16,8 @@ interface ItemOrcamento {
   atendente: string;
   criadoEm: string;
   pdfUrl: string;
+  /** Página com o PDF (PDF.js): o visualizador do Chrome é bloqueado dentro da Kentro. */
+  verUrl: string;
   gravadoNoCrm: boolean;
   enviadoEm: string | null;
   oportunidadeId: number | null;
@@ -131,6 +134,18 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
     }
   };
 
+  /** Abre o PDF num diálogo da Kentro (página /ver do serviço); se recusar, copia o link. */
+  const verPdf = async (o: ItemOrcamento) => {
+    try {
+      const r = await omni.ui.openEmbed?.({ url: o.verUrl, size: 'xl', title: `Orçamento ${o.numero} — ${o.cliente}` });
+      if (r?.opened) return;
+    } catch {
+      // segue para o link copiado
+    }
+    const ok = await copiar(o.pdfUrl);
+    avisar(ok ? 'Não deu para abrir aqui: o link do PDF foi copiado. Cole numa guia nova do navegador.' : 'Não deu para abrir o PDF aqui.', 'info');
+  };
+
   const paginas = lista ? Math.max(1, Math.ceil(lista.total / lista.porPagina)) : 1;
   return (
     <>
@@ -184,9 +199,9 @@ export function AbaOrcamentos({ api, omni }: { api: Api; omni: Omni }) {
                   <td>{o.enviadoEm ? <span class="kt-selo kt-selo-ok">Sim</span> : <span class="kt-muted">—</span>}</td>
                   <td class="cg-col-acoes">
                     <span class="cg-acoes-linha">
-                      <a class="kt-link" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
+                      <button type="button" class="kt-link" onClick={() => verPdf(o)}>
                         PDF
-                      </a>
+                      </button>
                       <button
                         type="button"
                         class="kt-botao kt-botao-perigo kt-botao-pequeno"
