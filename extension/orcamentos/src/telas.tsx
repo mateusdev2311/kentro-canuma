@@ -277,18 +277,17 @@ export type EstadoCrm = 'gravando' | 'ok' | 'falhou' | 'sem-oportunidade';
 
 const quando = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-/** Link que baixa o PDF (o mesmo link do cliente, com ?baixar=1). */
-const linkBaixar = (url: string) => `${url}${url.includes('?') ? '&' : '?'}baixar=1`;
-
 export function OrcamentosDoAtendimento({
   itens,
   enviando,
   enviar,
+  verPdf,
   crm,
   tentarCrm,
   recarregar,
 }: {
   recarregar: () => void;
+  verPdf: (item: ItemAtendimento) => void;
   itens: ItemAtendimento[];
   enviando: string | null;
   enviar: (item: ItemAtendimento) => void;
@@ -341,14 +340,11 @@ export function OrcamentosDoAtendimento({
                   </p>
                 )}
                 <div class="co-item-acoes">
-                  <a class="kt-botao kt-botao-secundario kt-botao-pequeno" href={linkBaixar(o.pdfUrl)} target="_blank" rel="noopener noreferrer" download={o.nomeArquivo}>
+                  {/* O iframe da extensão não abre guia nem baixa: o PDF abre num diálogo da Kentro (com baixar e imprimir). */}
+                  <button type="button" class="kt-botao kt-botao-secundario kt-botao-pequeno" onClick={() => verPdf(o)}>
                     <Icone nome="baixar" tamanho={14} />
-                    Baixar
-                  </a>
-                  <a class="kt-botao kt-botao-fantasma kt-botao-pequeno" href={o.pdfUrl} target="_blank" rel="noopener noreferrer">
-                    <Icone nome="externo" tamanho={14} />
-                    Abrir
-                  </a>
+                    Ver e baixar PDF
+                  </button>
                   <button type="button" class="kt-botao kt-botao-pequeno" disabled={enviando === o.numero} onClick={() => enviar(o)}>
                     <Icone nome="enviar" tamanho={14} />
                     {enviando === o.numero ? 'Enviando…' : o.enviadoEm ? 'Enviar de novo' : 'Enviar no chat'}

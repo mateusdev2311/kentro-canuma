@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Api, criarApi, mensagemDeErro } from '../../comum/api';
 import { Aviso, Carregando } from '../../comum/componentes';
+import { copiar } from '../../comum/copiar';
 import { Icone } from '../../comum/icones';
 import { avisar, CtxOmni, Omni } from '../../comum/omni';
 import { apagarRascunho, CAMPO, carregarContexto, formularioNovo, gravarRascunho, lerRascunho, pedidoDe } from './contexto';
@@ -156,6 +157,22 @@ export function App({ omni, ctx }: { omni: Omni; ctx: CtxOmni }) {
     }
   };
 
+  /**
+   * O iframe da extensão é isolado: link em outra guia e download são bloqueados. O PDF abre num diálogo da
+   * própria Kentro (omni.ui.openEmbed), no visualizador do navegador, que tem os botões de baixar e imprimir.
+   * Se a Kentro recusar, o link vai para a área de transferência para colar numa guia nova.
+   */
+  const verPdf = async (o: ItemAtendimento) => {
+    try {
+      const r = await omni.ui.openEmbed?.({ url: o.pdfUrl, size: 'xl', title: `Orçamento ${o.numero} — ${o.cliente}` });
+      if (r?.opened) return;
+    } catch {
+      // segue para o link copiado
+    }
+    const ok = await copiar(o.pdfUrl);
+    avisar(ok ? 'Não deu para abrir aqui: o link do PDF foi copiado. Cole numa guia nova do navegador.' : 'Não deu para abrir aqui. Use "Copiar link".', 'info');
+  };
+
   const enviar = async (o: ItemAtendimento) => {
     if (!api || !contexto?.chatId) return setErro('Abra uma conversa para enviar o orçamento.');
     const r = await omni.ui
@@ -202,6 +219,7 @@ export function App({ omni, ctx }: { omni: Omni; ctx: CtxOmni }) {
               crm={crm}
               tentarCrm={(o) => gravarCrm(o.numero, o.oportunidadeId, o.valorCentavos)}
               recarregar={() => setRecarga((v) => v + 1)}
+              verPdf={verPdf}
             />
           )}
 

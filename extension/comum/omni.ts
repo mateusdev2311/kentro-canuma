@@ -79,6 +79,8 @@ export interface Omni {
     toast(msg: string, tipo?: 'success' | 'error' | 'info' | 'warn'): Promise<unknown>;
     confirm(opts: { title?: string; message: string; okLabel?: string; cancelLabel?: string }): Promise<{ confirmed: boolean }>;
     close?(): Promise<unknown>;
+    /** Página de outro site (origem em embedOrigins) num diálogo do sistema, fora do iframe da extensão. */
+    openEmbed?(opts: { url: string; size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'; title?: string }): Promise<{ opened: boolean }>;
     /** Ajusta a altura do container (painel lateral); ignorado nos lugares de altura fixa. */
     resize?(altura: number): Promise<unknown>;
   };
